@@ -37,7 +37,7 @@ h2{font-size:18px;font-weight:700;margin-bottom:10px}
 .toggle button[aria-pressed=true]{border-color:var(--glow);background:#25202a}
 .stage{display:flex;flex-direction:column;align-items:center;gap:14px}
 .taskline{text-align:center;max-width:420px}.taskline b{font-family:Archivo;font-size:20px;display:block}
-.taskline span{color:var(--dim);font-size:14px}
+.taskline span{color:var(--dim);font-size:14px;display:block}.taskline .how{margin-top:8px;padding:8px 12px;border-radius:10px;background:#1b1820;color:#e3dfd6;font-size:13.5px;text-align:left}.taskline .how b{display:inline;font:600 13.5px inherit;font-family:inherit;font-size:13.5px}
 .phone{width:min(360px,100%);height:640px;border-radius:44px;background:#000;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 2px #2d2a31;position:relative}
 .scr{width:100%;height:100%;border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column}
 .go{font:600 16px Inter;border:0;border-radius:12px;min-height:48px;padding:0 20px;cursor:pointer;background:var(--glow);color:#1a1612}
@@ -102,6 +102,7 @@ select{font:16px Inter;min-height:44px;border-radius:10px;padding:0 10px}
 .qs{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8d8a84;gap:8px}
 .qs b{color:#cfcac0;font-weight:600}
 /* scoreboard */
+.cmp{padding:8px 10px;border-radius:12px;margin-bottom:6px;background:#17151b;border:1px solid transparent}.cmp.cur{border-color:#3a3540}.cmpt{display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap}.cmpt span{color:var(--dim)}.cmpt .e{color:#5d5862}.cmpbar{height:6px;border-radius:3px;background:#25242b;margin-top:6px;overflow:hidden}.cmpbar i{display:block;height:100%;border-radius:3px}
 .live{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
 .live div{background:#1b1820;border-radius:12px;padding:10px}.live b{display:block;font:700 24px Archivo}.live span{font-size:12px;color:var(--dim)}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -118,8 +119,8 @@ td.e{color:#5d5862}
 <header class="band">
   <div class="top">
     <div>
-      <h1>Same request, three ways</h1>
-      <p>Pick a task, then complete it with the seat service button, an illustrative conventional ordering website, and the proposed Cinema Mode. The scoreboard records taps and elapsed time for each run. In B, start with <b>Before the movie</b> to preload your usual, refill drink, and quiet service preferences, or reorder from your recent orders.</p>
+      <h1>Your movie night, three ways</h1>
+      <p>Imagine you're settled into your seat at a dine-in theater. <b>1.</b> Pick a moment from the night below. <b>2.</b> Handle it three ways: the seat service button (A1), a conventional ordering website (A2), and Cinema Mode (B). The instructions above the phone tell you exactly what to do. <b>3.</b> Compare the results on the right: fewer taps, less time looking at your screen, and no server trips is better.</p>
     </div>
     <div class="sim" role="note"><b>Simulated usability measurements.</b> Counts and times come from your clicks in this prototype. They are not real-world customer research results. Server waits are compressed placeholders, and the ordering website is a generic illustration, not any theater's actual site or steps.</div>
   </div>
@@ -147,10 +148,11 @@ td.e{color:#5d5862}
       <div class="live"><div><b id="lt">0</b><span>taps</span></div><div><b id="ls">0.0s</b><span>elapsed</span></div><div><b id="lv">0</b><span>server visits</span></div></div>
       <p class="note" id="lstat">Waiting for your first tap.</p>
     </div>
-    <div class="card"><h2>Simulated scoreboard</h2>
-      <table><thead><tr><th>Task</th><th>A1</th><th>A2</th><th>B</th></tr></thead><tbody id="board"></tbody></table>
-      <p class="note">Cells show taps · seconds from your most recent completed run. For A1, phone screen time is zero, but each run involves server visits and a spoken request. For A2 and B, elapsed time approximates active screen time, the proposal's primary metric.</p>
-      <button class="ghost" id="clear" style="margin-top:10px">Clear scoreboard</button>
+    <div class="card"><h2>Compare: <span id="cmpname"></span></h2>
+      <div id="board"></div>
+      <p class="note" id="cmpsum"></p>
+      <p class="note">Your own clicks in this prototype, not research data. With the button (A1) your phone stays dark, but a server comes to your seat and you talk during the movie. With A2 and B, time is roughly how long your screen is lit.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="ghost" id="nextexp" hidden></button><button class="ghost" id="clear">Clear results</button></div>
     </div>
   </section>
 </div>
@@ -173,7 +175,7 @@ const SHORT={'Chicken tenders':'tenders','Truffle fries':'fries','The Trilogy ch
 const HISTORY=[{d:'Nov 22',items:['Chicken tenders','Truffle fries','Coke']},{d:'Nov 8',items:['The Trilogy cheeseburger','Truffle fries','Blue ICEE (blue raspberry)']},{d:'Oct 25',items:['Margherita burrata pizza','Warm brownie sundae','Mango tea']}];
 let P={usual:['Chicken tenders','Truffle fries'],ud:'Coke',drink:'Coke',side:'Popcorn',speak:true,tray:false,silent:true,deliv:'together'};
 const RET=(()=>{try{const v=sessionStorage.getItem('cm-nav');sessionStorage.removeItem('cm-nav');return v==='toapp'}catch(e){return false}})();
-if(!RET){try{localStorage.removeItem('cm-prefs');localStorage.removeItem('cm-queue')}catch(e){}if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+if(!RET){try{localStorage.removeItem('cm-prefs');localStorage.removeItem('cm-queue');localStorage.removeItem('cm-board')}catch(e){}if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 try{Object.assign(P,JSON.parse(localStorage.getItem('cm-prefs')||'{}'))}catch(e){}
 if(!DRINKS.some(d=>d[0]===P.drink))P.drink='Coke';
 function curDrink(){if(typeof QUEUE!=='undefined')for(const q of QUEUE){if(q.x)continue;const d=q.items.find(n=>DRINKS.some(x=>x[0]===n));if(d)return d}return P.ud||P.drink}
@@ -182,10 +184,15 @@ if(P.ud===undefined||(P.ud&&!DRINKS.some(d=>d[0]===P.ud)))P.ud='Coke';
 const U=()=>P.usual.concat(P.ud?[P.ud]:[]);
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const TASKS=[
- {id:'refill',name:'Request a drink refill',hint:'Your Coke is empty. Get a refill.',want:['Coke refill']},
- {id:'usual',name:'Order a familiar food combination',hint:'Order chicken tenders and truffle fries, as you always do.',want:['Chicken tenders','Truffle fries']},
- {id:'new',name:'Order an additional food item',hint:'You want something new: a churro donut.',want:['Churro donut']},
- {id:'bill',name:'Request the final bill',hint:'The movie is ending. Ask for your check.',want:['bill']}];
+ {id:'refill',name:'1. Your drink runs out',hint:'About 40 minutes in, your Coke is empty. Get a refill without missing the movie.',want:['Coke refill']},
+ {id:'usual',name:'2. You get hungry',hint:'You want what you always get. Order your usual.',want:['Chicken tenders','Truffle fries']},
+ {id:'lockref',name:'3. Refill from your locked phone',hint:'Your phone is locked in your lap and your drink is empty again. Get a refill while lighting up your screen as little as possible.',want:['Coke refill']},
+ {id:'bill',name:'4. The movie is ending',hint:'The credits are close. Get your check so you can leave when it ends.',want:['bill']}];
+if(document.querySelector('meta[name=nolock]')){TASKS.splice(TASKS.findIndex(t=>t.id==='lockref'),1);TASKS.forEach((t,i)=>t.name=t.name.replace(/^\d\./,(i+1)+'.'))}
+const HOW={
+ A1:{refill:'Press SERVICE on the armrest, wait for a server, then tell them you want a refill.',usual:'Press SERVICE, wait for a server, then tell them your usual order.',lockref:'Your phone stays locked. Press SERVICE, wait for a server, then ask for a refill.',bill:'Press SERVICE, wait for a server, then ask for the check.'},
+ A2:{refill:'Scan the QR code, open the Refills category, choose your drink refill, add it to the cart, then open the cart and place the order.',usual:'Scan the QR code, find each item in the menu categories, add them to the cart, then place the order.',lockref:'Unlock your phone first, then go back to the ordering site, find the refill, add it to the cart, and place the order.',bill:'Scan the QR code, open the menu (top left), go to My tab, and request the check.'},
+ B:{refill:'Tap During the movie, tap Drink refill, then Send request.',usual:'Tap During the movie, tap Order usual, then confirm.',lockref:'Your phone is locked. Tap Drink refill on the lock screen widget. That\u2019s it: no unlocking.',bill:'Tap During the movie, tap View bill, Request final check, choose a tip, then pay or ask a server.'}};
 const EXPS=[
  {id:'A1',name:'A1 · Physical service button',d:'Press, wait, speak, receive'},
  {id:'A2',name:'A2 · Existing-style QR website',d:'Illustrative full ordering site'},
@@ -218,18 +225,23 @@ function updTotals(){const sub=billRows().reduce((a,x)=>a+x[2],0),tax=Math.round
 function billHTML(rowCls){const r=billRows(),tot=r.reduce((a,x)=>a+x[2],0);return (r.length?r.map(([n,c,p])=>'<div class="'+rowCls+'" style="cursor:default">'+esc(n)+(c>1?' \u00d7'+c:'')+'<span>'+money(p)+'</span></div>').join(''):'<p style="font-size:14px;opacity:.7;margin:0">No orders yet this visit.</p>')+'<div class="'+rowCls+'" style="cursor:default;font-weight:600">Total<span>$'+tot.toFixed(2)+'</span></div>'}
 const $=s=>document.querySelector(s),scr=$('#scr');
 const NOLOCK=!!document.querySelector('meta[name=nolock]');const FLOW=!!document.querySelector('meta[name=flow]'),FROMW=RET||FLOW;
-let task=TASKS[0],exp=EXPS[2],appear='light',run,timer,board={};
+let task=TASKS[0],exp=EXPS[0],appear='light',run,timer,board={};
 try{board=JSON.parse(localStorage.getItem('cm-board')||'{}')}catch(e){}
 const money=n=>n?'$'+n.toFixed(2):'Free';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function reset(){clearInterval(timer);run={taps:0,t0:0,visits:0,done:false,cart:[],view:'start',pick:null,talk:false};paintLive();render()}
+function reset(){clearInterval(timer);run={taps:0,t0:0,visits:0,done:false,cart:[],view:task.id==='lockref'&&exp.id!=='A1'?(exp.id==='A2'?'locked':'lockw'):'start',pick:null,talk:false};paintLive();render()}
 function tap(){if(run.done)return;if(!run.t0){run.t0=performance.now();timer=setInterval(paintLive,100)}run.taps++;paintLive()}
 function secs(){return run.t0?((run.done||performance.now())-run.t0)/1000:0}
 function paintLive(){$('#lt').textContent=run.taps;$('#ls').textContent=secs().toFixed(1)+'s';$('#lv').textContent=run.visits;
- $('#lstat').textContent=run.done?'Task complete. Recorded on the scoreboard.':run.t0?'Timing…':'Waiting for your first tap.'}
+ $('#lstat').textContent=run.done?'Done. See how it compares below.':run.t0?'Timing…':'Waiting for your first tap.'}
 function finish(){if(run.done)return;run.done=performance.now();clearInterval(timer);
  board[task.id+exp.id]={taps:run.taps,s:(run.done-run.t0)/1000,v:run.visits};try{localStorage.setItem('cm-board',JSON.stringify(board))}catch(e){}paintLive();paintBoard()}
-function paintBoard(){$('#board').innerHTML=TASKS.map(t=>'<tr><td>'+t.name+'</td>'+EXPS.filter(e=>e.id!=='S').map(e=>{const r=board[t.id+e.id];return r?'<td>'+r.taps+' · '+r.s.toFixed(1)+'s</td>':'<td class="e">not run</td>'}).join('')+'</tr>').join('')}
+function paintBoard(){const L={A1:'A1 · Button',A2:'A2 · Website',B:'B · Cinema Mode'};const rs=EXPS.map(e=>[e,board[task.id+e.id]]);const mx=Math.max(1,...rs.map(([,r])=>r?r.s:0));
+ $('#cmpname').textContent=task.name.replace(/^\d\. /,'');
+ $('#board').innerHTML=rs.map(([e,r])=>'<div class="cmp'+(e===exp?' cur':'')+'"><div class="cmpt"><b>'+L[e.id]+'</b>'+(r?'<span>'+r.taps+' tap'+(r.taps===1?'':'s')+' · '+r.s.toFixed(1)+'s · '+(r.v?r.v+' server visit'+(r.v>1?'s':''):'no server visit')+'</span>':'<span class="e">Not tried yet</span>')+'</div><div class="cmpbar"><i style="width:'+(r?Math.max(4,r.s/mx*100):0)+'%;background:'+(e.id==='B'?'var(--cm)':'#6b6670')+'"></i></div></div>').join('');
+ const b=board[task.id+'B'],o=['A1','A2'].map(k=>[k,board[task.id+k]]).filter(x=>x[1]);
+ $('#cmpsum').innerHTML=b&&o.length?'<b>Result:</b> Cinema Mode took '+b.taps+' tap'+(b.taps===1?'':'s')+' and '+b.s.toFixed(1)+'s'+o.map(([k,r])=>', vs '+r.taps+' tap'+(r.taps===1?'':'s')+' and '+r.s.toFixed(1)+'s'+(r.v?' plus '+r.v+' server visit'+(r.v>1?'s':''):'')+' with the '+(k==='A1'?'button':'website')).join('')+'.':'Run this moment with at least one of A1 or A2 and with B to see the comparison.';
+ const nx=EXPS.find(e=>!board[task.id+e.id]&&e!==exp),nb=$('#nextexp');if(nx&&board[task.id+exp.id]){nb.hidden=false;nb.textContent='Next: try it with '+nx.name.split('·')[1].trim()+' ›';nb.onclick=()=>{const btn=[...$('#exps').children].find(x=>EXPS[x.dataset.i]===nx);pick($('#exps'),btn,()=>{exp=nx;reset();paintBoard()})}}else nb.hidden=true}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;scr.appendChild(d);setTimeout(()=>d.remove(),1400)}
 function wait(ms,next){const i=scr.querySelector('.bar i');if(i){i.style.transition='width '+ms+'ms linear';requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width='100%'))}const r=run;setTimeout(()=>{if(run===r&&!run.done){next();render()}},ms)}
 function set(view){if((view==='confirm'||view==='review')&&run.view!==view)run.knote='';run.view=view;render()}
@@ -246,11 +258,12 @@ function A1(){scr.className='scr seat';const v=run.view;
  return doneScreen('Request fulfilled','Phone screen time: 0 s. Server visits: '+run.visits+'. Spoken exchanges: 1.')}
 function A1act(a,el){
  if(a==='press'){run.visits=0;set('wait1');wait(3500,()=>{run.visits++;paintLive();run.view='talk'})}
- else if(a==='say'){if(el.dataset.k!==task.id){toast('That isn’t this task');return}set('wait2');wait(3500,()=>{run.visits++;paintLive();run.view='recv'})}
+ else if(a==='say'){if(el.dataset.k!==(task.id==='lockref'?'refill':task.id)){toast('That isn’t this task');return}set('wait2');wait(3500,()=>{run.visits++;paintLive();run.view='recv'})}
  else if(a==='recv'){run.view='done';finish();render()}}
 /* ---------- A2 illustrative website ---------- */
 function A2(){scr.className='scr web'+(appear==='dark'?' dk':'');const v=run.view,n=run.cart.length;
  const head='<div class="wh"><button data-a="menu" aria-label="Menu">☰</button><b>Seat Dining</b><button data-a="cart" aria-label="Cart">Cart ('+n+')</button></div>';
+ if(v==='locked')return '<div style="display:flex;flex-direction:column;height:100%;background:radial-gradient(120% 80% at 50% 0%,#2a2531,#0c0b0f);border-radius:inherit;margin:-16px;padding:22px 16px;color:#e3dfd6"><div style="text-align:center;margin:18px 0 22px"><div style="font-size:13px;color:#a39d94">Locked</div><div style="font:700 56px Archivo;letter-spacing:-.02em">7:52</div></div>'+'<p style="text-align:center;color:#a39d94;font-size:14px;margin:auto 0 12px">The ordering website is still open behind the lock screen.</p><button class="wpri" style="width:100%" data-a="unlock">Unlock phone</button></div>';
  if(v==='start')return '<div class="wb" style="justify-content:center;align-items:center;text-align:center"><svg width="120" height="120" viewBox="0 0 12 12" aria-hidden="true">'+[...'101110110111100001110101000111101011'].map((b,i)=>b==='1'?'<rect x="'+(i%6*2)+'" y="'+(Math.floor(i/6)*2)+'" width="2" height="2" fill="currentColor"/>':'').join('')+'</svg><p class="sub">QR code on the seat-back tray</p><button class="wpri" style="width:100%" data-a="scan">Scan QR code</button></div>';
  if(v==='home')return head+'<div class="wb"><div class="promo"><b>Tonight’s specials</b>Featured combos, seasonal shakes and more</div><p class="sub">Browse the menu</p><div class="cats">'+Object.keys(MENU).map(c=>'<button data-a="cat" data-c="'+c+'">'+c+'</button>').join('')+'</div><p class="sub">Delivering to seat E7 · Order history · Rewards · Help</p></div>';
  if(v==='cat')return head+'<div class="wb"><button class="row" data-a="home" style="min-height:44px">← All categories</button><h2 style="color:inherit">'+esc(run.cat)+'</h2>'+MENU[run.cat].map(([nm,p])=>'<button class="row" data-a="item" data-n="'+esc(nm)+'">'+esc(nm)+'<span>'+money(p)+'</span></button>').join('')+'</div>';
@@ -261,6 +274,7 @@ function A2(){scr.className='scr web'+(appear==='dark'?' dk':'');const v=run.vie
  if(v==='miss')return head+'<div class="wb"><h2 style="color:inherit">Order placed</h2><p class="sub">That order didn’t match the task. Keep going to complete it.</p><button class="wpri" data-a="home">Back to menu</button></div>';
  return doneScreen('Order received','Your request has been sent to the kitchen.',true)}
 function A2act(a,el){
+ if(a==='unlock')return set('home');
  const go={scan:'home',home:'home',menu:'tab',cart:'cart',bill:'bill',back:'cat'};
  if(go[a])return set(go[a]);
  if(a==='cat'){run.cat=el.dataset.c;return set('cat')}
@@ -288,6 +302,7 @@ const SEC={usual:'<button class="plus sec" data-a="plus" aria-label="Open full m
 function B(){scr.className='scr cm';const v=run.view;
  if(run.setup)return S();
  if(v==='start')return '<div class="cmh"><b>CinemaFlow</b><span>Seat E7</span></div><div class="done" style="gap:12px"><button class="rec" data-a="pre" style="width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;min-height:88px"><p><b style="font:600 16px Archivo;color:#e3dfd6">Before the movie</b><span>Set up choices, reorder, or order your usual. Not timed.</span></p></button><button class="rec" data-a="open" style="width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;min-height:88px;border-color:#2c4b46"><p><b style="font:600 16px Archivo;color:#e3dfd6">During the movie</b><span>Open Cinema Mode. Timing starts here.</span></p></button><p style="font-size:12px;color:#6f6c66;margin:0">Your saved choices carry into Cinema Mode.</p></div>';
+ if(v==='lockw'){const cd=curDrink(),so=sideOffer(curSide()).refill;const btn=(a,t,sub,off)=>'<button data-a="'+a+'" style="flex:1;min-height:96px;border-radius:14px;border:1px solid #34303b;background:#1b1820;color:#e3dfd6;font:600 14px inherit;font-family:inherit;text-align:left;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px'+(off?';opacity:.45':'')+'">'+t+'<small style="font-weight:400;color:#a39d94;font-size:12px">'+sub+'</small></button>';return '<div style="display:flex;flex-direction:column;height:100%;background:radial-gradient(120% 80% at 50% 0%,#2a2531,#0c0b0f);border-radius:inherit;margin:-16px;padding:22px 16px;color:#e3dfd6"><div style="text-align:center;margin:18px 0 22px"><div style="font-size:13px;color:#a39d94">Locked</div><div style="font:700 56px Archivo;letter-spacing:-.02em">7:52</div></div>'+'<div style="background:rgba(20,18,24,.85);border:1px solid #2f2b35;border-radius:18px;padding:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px"><b>CinemaFlow</b><span style="color:#a39d94">Seat E7</span></div><div style="display:flex;gap:8px">'+btn('lwdrink','Drink refill',esc(cd),false)+btn('lwside','Side refill',so?esc(curSide()):'Order a side first',!so)+btn('lwserver','Request server','Comes to you',false)+'</div></div><p style="text-align:center;color:#8d8a84;font-size:12px;margin:12px 0 0">Buttons work while locked, no unlocking needed.</p><button data-a="open" style="margin-top:auto;background:none;border:0;color:#a39d94;font:inherit;font-size:13px;min-height:44px">Unlock and open Cinema Mode</button></div>'}
  if(v==='queue')return qView();
  if(v==='drinks')return '<div class="cmh"><b>Drinks</b><button class="cmno" data-a="cancel" style="min-height:44px;padding:0 12px">Back</button></div><div style="overflow:auto;flex:1"><p style="color:#6f6c66;font-size:12px;margin:8px 4px 2px">Bottomless \u00b7 free refills</p>'+DRINKS.map(x=>'<button class="cmrow" data-a="pick" data-n="'+esc(x[0])+'">'+esc(x[0])+'<span>'+money(x[1])+'</span></button>').join('')+'<p style="color:#6f6c66;font-size:12px;margin:12px 4px 2px">Refreshers &amp; more</p>'+OTHERDRINKS.filter(x=>x[0]!=='Water').map(x=>'<button class="cmrow" data-a="pick" data-n="'+esc(x[0])+'">'+esc(x[0])+'<span>'+money(x[1])+'</span></button>').join('')+'</div>';
  if(v==='desserts')return '<div class="cmh"><b>Order dessert</b><button class="cmno" data-a="cancel" style="min-height:44px;padding:0 12px">Back</button></div><div style="overflow:auto;flex:1">'+MENU['Sweet treats'].map(x=>'<button class="cmrow" data-a="pick" data-n="'+esc(x[0])+'">'+esc(x[0])+'<span>'+money(x[1])+'</span></button>').join('')+'</div>';
@@ -319,6 +334,9 @@ function paintQ(){const b=scr.querySelector('.qbtn');if(b){const n=pending();b.t
 setInterval(()=>{if(exp.id==='B'&&run&&run.view==='queue')render();else paintQ()},1000);
 function Bfire(items){if(run.pick)enqueue(run.pick.label,items,run.knote);run.knote='';if(items[0]==='Server to your seat'||(items[0]==='Water'&&!task.want.includes('Water'))){run.note=items[0]==='Water'?['Water requested','Your water is on its way.']:['Server requested','Your server is on their way.'];return set('note')}const ok=task.want.length&&task.want.every(w=>items.includes(w));if(ok){run.view='done';finish();render()}else set('miss')}
 function Bact(a,el){
+ if(a==='lwdrink'){const cd=curDrink();run.pick={label:'Lock screen refill',items:[cd+' refill'],total:0,prices:{}};return Bfire([cd+' refill'])}
+ if(a==='lwside'){if(!sideOffer(curSide()).refill)return toast('Order a side in the app first');const o=sideOffer(curSide());run.pick={label:'Lock screen side refill',items:[o.item],total:o.price,prices:{[o.item]:o.price}};return set('confirm')}
+ if(a==='lwserver'){run.pick={label:'Request server',items:['Server to your seat'],total:0,prices:{}};return Bfire(['Server to your seat'])}
  if(a==='open'||a==='cancel'){run.paid=null;return set('home')}
  if(a==='queue')return set('queue');
  if(a==='water'){run.pick={label:'Water',items:['Water'],total:0,prices:{}};return Bfire(['Water'])}
@@ -388,22 +406,22 @@ function Sact(a,el){const v=el.dataset.v,sc=scr.querySelector('.sb'),y=sc?sc.scr
  else if(a==='drink')P.drink=v;else if(a==='side')P.side=v;else if(a==='q')P[v]=!P[v];else if(a==='deliv')P.deliv=v;
  if(a==='savego'){saveP();run.setup=false;run.view='start';run.draft=null;render();return toast('Saved. Movie time: open Cinema Mode.')}
  saveP();render();const n=scr.querySelector('.sb');if(n)n.scrollTop=y}
-function syncTasks(){const cd=curDrink();TASKS[0].want=[cd+' refill'];TASKS[0].hint='Your '+cd+' is empty. Get a refill.';
- TASKS[1].want=U();TASKS[1].hint=U().length?'Order your usual: '+list(U())+'.':'Set a usual in Before the movie first.';
+function syncTasks(){const cd=curDrink();TASKS[0].want=[cd+' refill'];TASKS[0].hint='About 40 minutes in, your '+cd+' is empty. Get a refill without missing the movie.';{const lt=TASKS.find(t=>t.id==='lockref');if(lt)lt.want=[cd+' refill']}
+ TASKS[1].want=U();TASKS[1].hint=U().length?'You want what you always get: '+list(U())+'. Order your usual.':'Set a usual in Before the movie first.';
  $('#tasks').innerHTML=TASKS.map((t,i)=>'<button data-i="'+i+'" aria-pressed="'+(t===task)+'">'+t.name+'<small>'+esc(t.hint)+'</small></button>').join('')}
 function paintSaved(){$('#saved').innerHTML='<p class="kv">Usual: <b>'+esc(list(U())||'Not set')+'</b></p><p class="kv">Refill drink: <b>'+esc(curDrink())+'</b> (your last ordered drink)</p><p class="kv">Side for refills: <b>'+esc(curSide()||'None yet (order a side first)')+'</b></p><p class="kv">Quiet service: <b>'+esc([P.speak&&'no speaking',P.tray&&'seat tray',P.silent&&'silent updates'].filter(Boolean).join(', ')||'Off')+'</b></p>'}
 function doneScreen(t,s,web){return '<div class="wb" style="justify-content:center;align-items:center;text-align:center;gap:8px"><b style="font:700 20px Archivo">'+t+'</b><p class="sub" style="color:'+(web?'var(--wsub)':'#a39d94')+'">'+s+'</p></div>'}
 function render(){
  let h=exp.id==='A1'?A1():exp.id==='A2'?A2():B();scr.innerHTML=h;paintQ();
- if(run.done){const box=scr.querySelector('.done')||scr.querySelector('.wb');if(box){const bt=document.createElement('button');bt.className=exp.id==='A2'?'wpri':'cmno';bt.style.width='100%';bt.style.marginTop='8px';bt.dataset.a='again';bt.textContent=exp.id==='B'?'Back to quick actions':'Start again';box.appendChild(bt)}}
- $('#taskline').innerHTML=(exp.id==='B'&&run.setup)?'<b>Before the movie</b><span>Preload your choices while the lights are up. Not timed.</span>':'<b>'+task.name+'</b><span>'+esc(task.hint)+' Using '+exp.name.split('·')[1].trim()+'.</span>'}
+ if(run.done){const box=scr.querySelector('.done')||scr.querySelector('.wb');if(box){const bt=document.createElement('button');bt.className=exp.id==='A2'?'wpri':'cmno';bt.style.width='100%';bt.style.marginTop='8px';bt.dataset.a='again';bt.textContent=exp.id==='B'&&task.id!=='lockref'?'Back to quick actions':'Start again';box.appendChild(bt)}}
+ $('#taskline').innerHTML=(exp.id==='B'&&run.setup)?'<b>Before the movie</b><span>Preload your choices while the lights are up. Not timed.</span>':'<b>'+task.name.replace(/^\d\. /,'')+'</b><span>'+esc(task.hint)+'</span><span class="how"><b>How, with '+exp.name.split('·')[1].trim()+':</b> '+esc(HOW[exp.id][task.id])+'</span>'}
 function pick(list,el,cb){[...list.children].forEach(b=>b.setAttribute('aria-pressed',b===el));cb()}
 $('#exps').innerHTML=EXPS.map((e,i)=>'<button data-i="'+i+'" aria-pressed="'+(e===exp)+'">'+e.name+'<small>'+e.d+'</small></button>').join('');
-$('#tasks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick($('#tasks'),b,()=>{task=TASKS[b.dataset.i];reset()})});
-$('#exps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick($('#exps'),b,()=>{exp=EXPS[b.dataset.i];reset()})});
+$('#tasks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick($('#tasks'),b,()=>{task=TASKS[b.dataset.i];reset();paintBoard()})});
+$('#exps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick($('#exps'),b,()=>{exp=EXPS[b.dataset.i];reset();paintBoard()})});
 $('#appear').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick($('#appear'),b,()=>{appear=b.dataset.v;render()})});
 $('#restart').onclick=reset;$('#clear').onclick=()=>{board={};try{localStorage.removeItem('cm-board')}catch(e){}paintBoard()};
-function act(e){const el=e.target.closest('[data-a]');if(!el)return;if(el.dataset.a==='lock')return goLock();if(exp.id==='B'&&run.setup)return Sact(el.dataset.a,el);if(exp.id==='B'&&el.dataset.a==='pre'&&!run.t0){run.setup=true;run.view='start';return render()}if(run.done){if(el.dataset.a==='again'){reset();if(exp.id==='B'){run.view='home';render()}}return}e.stopPropagation();tap();const a=el.dataset.a;
+function act(e){const el=e.target.closest('[data-a]');if(!el)return;if(el.dataset.a==='lock')return goLock();if(exp.id==='B'&&run.setup)return Sact(el.dataset.a,el);if(exp.id==='B'&&el.dataset.a==='pre'&&!run.t0){run.setup=true;run.view='start';return render()}if(run.done){if(el.dataset.a==='again'){reset();if(exp.id==='B'&&task.id!=='lockref'){run.view='home';render()}}return}e.stopPropagation();tap();const a=el.dataset.a;
  ({A1:A1act,A2:A2act,B:Bact})[exp.id](a,el)}
 scr.addEventListener('click',act);
 scr.addEventListener('input',e=>{if(e.target.id==='knote')run.knote=e.target.value;if(e.target.id==='tipother'){run.tipOther=e.target.value;updTotals()}});
