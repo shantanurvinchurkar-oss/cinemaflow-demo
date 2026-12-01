@@ -104,7 +104,7 @@ const ic=p=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke=
 function acts_(){const {drink,side,sideOrdered}=current();return [
  {k:'drink',name:'Drink refill',sub:drink,items:[drink+' refill'],price:0,icon:ic('<path d="M7 4h10l-1.5 16h-7z"/><path d="M12 4V1"/>')},
  (S=>({k:'side',name:'Side refill',off:!sideOrdered,sub:sideOrdered?side+(S[1]?' · $'+S[1].toFixed(2):' · free'):'Order a side in the app first',items:[S[0]],price:S[1],icon:ic('<path d="M6 9h12l-2 12H8z"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="6" r="2.5"/>')}))(SIDES[side]),
- {k:'server',name:'Request server',sub:'Comes to your seat',items:['Server to your seat'],price:0,icon:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>')}];}
+ {k:'server',name:'Request server',sub:'Arrives in 1 to 5 min',items:['Server to your seat'],price:0,icon:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>')}];}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const acts=document.getElementById('acts'),st=document.getElementById('st');
 let ask=null,askT,last=null,ACTS=acts_();
