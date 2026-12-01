@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CinemaFlow: Research and Experiment Plan</title><link rel="stylesheet" href="style.css"></head><body>
+<p class="noprint dl" style="text-align:center;margin:14px 0 0;font-size:10pt"><a href="experiment.pdf">Download PDF</a></p>
+<div class="page">
+<h1>Research, Validation, and Experiment Plan</h1>
+<div class="meta">CinemaFlow · <b>Status: planned.</b> No research has been conducted and no findings are reported. The proposal rests on one customer's firsthand observations.</div>
+<h2>1. Hypotheses</h2>
+<table><tr><th style="width:5%">ID</th><th style="width:47%">Hypothesis</th><th>Riskiest if wrong because</th></tr>
+<tr><td>H1</td><td>Some customers choose the seat button over QR ordering because the website feels like more effort during a movie.</td><td>If people use the button for other reasons (wanting a person, distrust of digital), quick actions won't shift behavior.</td></tr>
+<tr><td>H2</td><td>Refills and repeat items are among the most common mid-movie requests.</td><td>If requests are mostly new items, preset tiles and the widget add little.</td></tr>
+<tr><td>H3</td><td>A simple request on the current website takes meaningful active screen time.</td><td>If it's already fast, the primary metric has little room to move.</td></tr>
+<tr><td>H4</td><td>Screen light influences whether and how customers order during a movie.</td><td>If not, the dark theme and lock screen widget are nice-to-have, not core.</td></tr>
+<tr><td>H5</td><td>Saved presets and pre-show ordering make repeat ordering faster and more frequent.</td><td>Determines the value of the before-the-movie setup.</td></tr>
+<tr><td>H6</td><td>Customers prefer a compact quick-action screen (and a lock screen widget) during the movie.</td><td>Validates the tile and widget concept.</td></tr>
+<tr><td>H7</td><td>Consolidated digital requests with kitchen notes reduce unnecessary staff trips.</td><td>Core operational benefit for the theater.</td></tr></table>
+
+<h2>2. Research methods</h2>
+<p><b>Customer interviews (H1, H2, H4, H6).</b> 10 to 15 dine-in moviegoers, mixing frequent and occasional visitors and button and QR users. 30-minute semi-structured interviews about the last time they wanted something mid-movie, which channel they used and why, how they felt about phone light and talking to staff, and what they order repeatedly. No leading questions about Cinema Mode before hearing their own story.</p>
+<p><b>Observation (H1, H2, H7).</b> With theater permission, observe several showtimes and shadow servers. Record button presses per showing, in-film QR orders, request types, trips per request, and visible screens. Ask staff what button calls usually turn out to be. Use order timestamps and item mix if the theater shares them.</p>
+<p><b>Usability testing (H3, H5, H6).</b> 8 to 12 participants in a darkened room. Tasks: drink refill, familiar combo, additional item, final bill, plus a refill from the lock screen. Conditions: seat button walkthrough, conventional-style website, and Cinema Mode, counterbalanced. Measure active screen time, taps, completion, errors and accidental purchases, perceived effort (single ease question), and comfort with phone light. The prototype's tap and time counters are <b>simulated measurements</b> for rehearsing these tasks, not evidence.</p>
+
+<h2>3. Field pilot (only if discovery supports the hypotheses)</h2>
+<p>Opt-in pilot in selected auditoriums or showtimes, compared with matched control showtimes, randomized by showtime where possible to avoid seat-level contamination. Run long enough to cover weekday and weekend mixes; set the duration by power analysis once baseline variance is known. The seat button and full website stay unchanged in both arms.</p>
+<div class="two">
+<div><h3>Primary metric</h3><p>Median active screen time to complete an in-theater service request (from app and widget interaction events; button requests counted separately).</p>
+<h3>Supporting metrics</h3><table><tr><th>Metric</th><th>Why</th></tr>
+<tr><td>Taps per completed request</td><td>Effort proxy</td></tr><tr><td>Task completion rate</td><td>Can people finish what they start?</td></tr><tr><td>Digital ordering adoption</td><td>Share of in-movie requests made digitally</td></tr><tr><td>Seat button usage</td><td>Expected to shift, not required to drop</td></tr><tr><td>Server visits per occupied seat</td><td>Operational interruption</td></tr><tr><td>Refill completion time</td><td>Request to delivery</td></tr><tr><td>Customer satisfaction</td><td>Post-visit survey</td></tr><tr><td>F&amp;B revenue per customer</td><td>Business outcome</td></tr></table></div>
+<div><h3>Guardrails (pause if these worsen past a pre-agreed threshold)</h3><table><tr><th>Guardrail</th><th>Watch for</th></tr>
+<tr><td>Distraction complaints</td><td>Must not increase</td></tr><tr><td>Customer wait time</td><td>Faster ordering must not overload the kitchen</td></tr><tr><td>Order accuracy</td><td>Presets and notes deliver the right items</td></tr><tr><td>Accessibility</td><td>Contrast, target size, screen readers</td></tr><tr><td>Accidental purchases</td><td>One tap must not mean unintended charges</td></tr><tr><td>Staff workload</td><td>No unplanned extra trips</td></tr><tr><td>Order abandonment</td><td>Started but not submitted</td></tr></table>
+<h3>Decision rules</h3><ul><li><b>Proceed</b> if active screen time falls meaningfully, no guardrail is breached, and staff report equal or lower interruption.</li><li><b>Iterate</b> if screen time improves but adoption is low.</li><li><b>Stop or rethink</b> if accidental purchases, wait times, or complaints rise.</li></ul>
+<p class="small">Thresholds are set after baselines are measured; none are assumed here.</p></div>
+</div>
+</div></body></html>

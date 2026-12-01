@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="nolock" content="1">
+<meta name="lock-url" content="../widget/index.html">
+<title>Cinema Mode Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise usability lab set inside a darkened auditorium.
+   IDEA: a seat-row test bench: the same task run three ways, side by side with a scoreboard.
+   PICTURE: the phone (or seat button) itself, large and working, at the centre.
+   COLOUR and TYPE: auditorium near-black, velvet seat red as support, soft screen-ivory accent; Archivo + Inter.
+   LAYOUT: controls left, device centre, simulated scoreboard right; stacks to title, device, controls on phones. */
+:root{color-scheme:dark;--bg:#0b0a0e;--panel:#15131a;--line:#2a2630;--ink:#ece8df;--dim:#a39d94;--velvet:#8c2433;--glow:#e9dfc4;--cm:#6fb3a8;--warn:#e0a35c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 50% -10%,#2a1a20 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,44px);font-weight:800}
+h2{font-size:18px;font-weight:700;margin-bottom:10px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+.top p{margin:8px 0 0;color:var(--dim);max-width:62ch}
+.sim{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px;max-width:420px}
+.grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,340px);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card+.card{margin-top:16px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.opt button{all:unset;cursor:pointer;display:block;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#1b1820;min-height:44px}
+.opt button small{display:block;color:var(--dim);font-size:13px}
+.opt button[aria-pressed=true]{border-color:var(--glow);background:#25202a}
+.opt button:focus-visible,button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.kv{font-size:14px;color:var(--dim);margin:0}.kv b{color:var(--ink);font-weight:600}
+.toggle{display:flex;gap:6px;margin-top:8px}.toggle button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#1b1820;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.toggle button[aria-pressed=true]{border-color:var(--glow);background:#25202a}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.taskline{text-align:center;max-width:420px}.taskline b{font-family:Archivo;font-size:20px;display:block}
+.taskline span{color:var(--dim);font-size:14px}
+.phone{width:min(360px,100%);height:640px;border-radius:44px;background:#000;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 2px #2d2a31;position:relative}
+.scr{width:100%;height:100%;border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.go{font:600 16px Inter;border:0;border-radius:12px;min-height:48px;padding:0 20px;cursor:pointer;background:var(--glow);color:#1a1612}
+.ghost{font:500 14px Inter;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;background:transparent;color:var(--ink)}
+/* A1 seat */
+.seat{background:linear-gradient(#141016,#0c0a0d);color:var(--ink);align-items:center;justify-content:center;text-align:center;padding:28px;gap:18px}
+.arm{width:220px;height:120px;border-radius:24px;background:linear-gradient(#3a1219,#22090e);display:grid;place-items:center;box-shadow:inset 0 2px 0 #5a1d27}
+.svc{width:84px;height:84px;border-radius:50%;border:4px solid #2b0c12;background:radial-gradient(circle at 40% 35%,#ffe3a8,#c9862f);cursor:pointer;font:700 12px Archivo;color:#2b1608}
+.svc.on{box-shadow:0 0 30px 8px rgba(255,190,90,.6)}
+.bar{width:100%;height:6px;background:#2a2630;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--glow);width:0}
+.says{display:flex;flex-direction:column;gap:8px;width:100%}.says button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#1d1a22;color:var(--ink);font:15px Inter;cursor:pointer;text-align:left;padding:10px 12px}
+/* A2 conventional site */
+.web{background:var(--wbg);color:var(--wink);--wbg:#ffffff;--wink:#1d1d1f;--wsub:#6b6b70;--wcard:#f3f3f5;--wpri:#2f5bd3}
+.web.dk{--wbg:#1c1c1e;--wink:#f2f2f2;--wsub:#a0a0a5;--wcard:#2a2a2d;--wpri:#7aa2ff}
+.wh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(128,128,128,.25)}
+.wh b{font-family:Archivo}.wh button{background:none;border:0;color:var(--wink);font:600 15px Inter;min-height:44px;min-width:44px;cursor:pointer}
+.wb{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.promo{border-radius:14px;padding:18px;background:linear-gradient(120deg,#ffd36e,#ff8f6b);color:#2a1408}
+.promo b{font-family:Archivo;font-size:20px;display:block}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cats button,.row{background:var(--wcard);border:0;border-radius:12px;color:var(--wink);font:600 15px Inter;min-height:64px;cursor:pointer;text-align:left;padding:12px}
+.row{display:flex;justify-content:space-between;align-items:center;min-height:56px}.row span{color:var(--wsub);font-weight:500}
+.wpri{background:var(--wpri);color:#fff;border:0;border-radius:12px;min-height:50px;font:600 16px Inter;cursor:pointer}
+.sub{color:var(--wsub);font-size:14px;margin:0}
+select{font:16px Inter;min-height:44px;border-radius:10px;padding:0 10px}
+/* B cinema mode */
+.cm{background:#07070a;color:#d9d6cf;padding:18px 14px;gap:12px}
+.cmh{display:flex;justify-content:space-between;align-items:baseline;color:#8d8a84;font-size:13px;padding:0 4px}
+.cmh b{color:#cfcac0;font:600 15px Archivo}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
+.tw{position:relative;display:flex}.secs{position:absolute;top:6px;right:6px;display:flex;gap:4px}.secs .plus{position:static}.tw:has(.secs) .tile svg{display:none}.plus.sec{width:auto;padding:0 10px;font:500 13px Inter;display:flex;gap:4px;align-items:center}.tw .tile{flex:1}
+.tile{position:relative;border-radius:18px;border:1px solid #1f1e24;background:#101014;color:#d9d6cf;font:600 16px Inter;cursor:pointer;text-align:left;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;min-height:110px}
+.tile small{color:#8d8a84;font-weight:400;font-size:13px}
+.tile svg{position:absolute;top:14px;left:14px;opacity:.75}
+.plus{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:12px;border:1px solid #2b2a31;background:#17161b;color:#cfcac0;font:600 22px Inter;cursor:pointer;display:grid;place-items:center}
+.sheet{margin-top:auto;border-radius:18px;background:#111015;border:1px solid #222128;padding:16px;display:flex;flex-direction:column;gap:10px}
+.cmgo{min-height:52px;border-radius:14px;border:0;background:var(--cm);color:#06110f;font:600 16px Inter;cursor:pointer}
+.cmno{min-height:48px;border-radius:14px;border:1px solid #2a2930;background:transparent;color:#bdb8ae;font:500 15px Inter;cursor:pointer}
+.cmrow{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1px solid #1c1b21;background:none;border-left:0;border-right:0;border-top:0;color:#d9d6cf;font:500 15px Inter;cursor:pointer;width:100%;text-align:left;padding:0 4px}
+.cmrow span{color:#8d8a84}
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#9c988f}
+.done b{color:#cfcac0;font:600 17px Archivo}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--cm);opacity:.8}
+/* setup */
+.st{background:#121117;color:#dcd8cf;padding:16px 14px 0;gap:0}
+.st .sb{flex:1;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-bottom:14px}
+.st h3{font:600 14px Archivo;color:#cfcac0;margin:4px 0 6px}
+.st .cap{font-size:12px;color:#8d8a84;margin:-4px 0 6px}
+.rec{border:1px solid #26242c;border-radius:14px;padding:10px 12px;background:#18161d}
+.rec p{margin:0 0 8px;font-size:14px}.rec p span{color:#8d8a84;font-size:12px;display:block}
+.rec div,.chips,.seg{display:flex;flex-wrap:wrap;gap:6px}.rec .chip{flex:1;white-space:nowrap}
+.chip{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid #2d2b33;background:#1b1920;color:#cfcac0;font:500 14px Inter;cursor:pointer}
+.chip[aria-pressed=true]{background:#1f3a36;border-color:var(--cm);color:#e3f2ef}
+.seg .chip{flex:1}
+.stf{padding:12px 0 14px;border-top:1px solid #222128}
+/* queue */
+.qbar{min-height:44px;border-radius:12px;border:1px solid #1f1e24;background:#0e0e12;color:#a9a59d;font:500 14px Inter;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:0 14px}
+.qbar b{color:var(--cm);font-weight:600}
+.qi{border:1px solid #1f1e24;border-radius:14px;background:#0f0f13;padding:12px;margin-bottom:8px}
+.qi p{margin:0;font-size:14px;color:#d9d6cf}.qi p span{display:block;color:#8d8a84;font-size:12px}
+.steps{display:flex;gap:4px;margin:10px 0 6px}.steps i{flex:1;height:4px;border-radius:2px;background:#25242b}.steps i.on{background:var(--cm)}
+.qs{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8d8a84;gap:8px}
+.qs b{color:#cfcac0;font-weight:600}
+/* scoreboard */
+.live{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.live div{background:#1b1820;border-radius:12px;padding:10px}.live b{display:block;font:700 24px Archivo}.live span{font-size:12px;color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}th{color:var(--dim);font-weight:500}
+td.e{color:#5d5862}
+.note{font-size:13px;color:var(--dim);margin:10px 0 0}
+.toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;pointer-events:none}
+@media(max-width:1040px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stage{grid-column:1/-1;order:-1}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.phone{height:600px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Same request, three ways</h1>
+      <p>Pick a task, then complete it with the seat service button, an illustrative conventional ordering website, and the proposed Cinema Mode. The scoreboard records taps and elapsed time for each run. In B, start with <b>Before the movie</b> to preload your usual, refill drink, and quiet service preferences, or reorder from your recent orders.</p>
+    </div>
+    <div class="sim" role="note"><b>Simulated usability measurements.</b> Counts and times come from your clicks in this prototype. They are not real-world customer research results. Server waits are compressed placeholders, and the ordering website is a generic illustration, not any theater's actual site or steps.</div>
+  </div>
+</header>
+<main class="band" style="padding-top:0">
+<div class="grid">
+  <section>
+    <div class="card"><h2>1. Choose a task</h2><div class="opt" id="tasks"></div></div>
+    <div class="card"><h2>2. Choose an experience</h2><div class="opt" id="exps"></div></div>
+    <div class="card"><h2>Saved before the movie</h2>
+      <div id="saved"></div>
+      <p class="note">Change these in B under <b>Before the movie</b>. Cinema Mode uses them; the button and website don't know about them.</p>
+      <p class="kv" style="margin-top:12px">Phone appearance setting</p>
+      <div class="toggle" id="appear"><button data-v="light" aria-pressed="true">Light</button><button data-v="dark" aria-pressed="false">Dark</button></div>
+      <p class="note">The illustrative website follows this setting. Cinema Mode stays dark either way. Neither can change the phone's physical brightness.</p>
+    </div>
+  </section>
+  <section class="stage">
+    <div class="taskline" id="taskline"></div>
+    <div class="phone"><div class="scr" id="scr"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="restart">Restart this run</button><button class="ghost" id="lockbtn" hidden>Lock phone · open lock screen widget</button></div>
+  </section>
+  <section>
+    <div class="card"><h2>This run</h2>
+      <div class="live"><div><b id="lt">0</b><span>taps</span></div><div><b id="ls">0.0s</b><span>elapsed</span></div><div><b id="lv">0</b><span>server visits</span></div></div>
+      <p class="note" id="lstat">Waiting for your first tap.</p>
+    </div>
+    <div class="card"><h2>Simulated scoreboard</h2>
+      <table><thead><tr><th>Task</th><th>A1</th><th>A2</th><th>B</th></tr></thead><tbody id="board"></tbody></table>
+      <p class="note">Cells show taps · seconds from your most recent completed run. For A1, phone screen time is zero, but each run involves server visits and a spoken request. For A2 and B, elapsed time approximates active screen time, the proposal's primary metric.</p>
+      <button class="ghost" id="clear" style="margin-top:10px">Clear scoreboard</button>
+    </div>
+  </section>
+</div>
+</main>
+<script>
+{
+const FOODMENU=[
+ ['Signature faves',[['Triple feature',16.5,'Mozzarella sticks, fried pickle spears and a Bavarian pretzel stick, with marinara, herb ranch and queso blanco.'],['Chicken nacho supreme',16.5,'Grilled chicken, queso blanco, bacon, elote-style corn, pickled jalapeño, pico de gallo, black beans, chili lime crema.'],['Crispy cauliflower bites',14,'Lightly fried, tossed in Buffalo or sweet Thai chili sauce. Served with ranch.'],['Crispy fried pickle spears',14,'Lightly breaded pickle spears with fresh herb ranch.']]],
+ ['Classic bites',[['Chips & queso',14,'Housemade queso blanco with Hatch green chiles, pico de gallo and tortilla chips.'],['Mozzarella sticks',14,'Breaded mozzarella fried golden. Served with marinara.'],['Truffle fries',14,'Truffle oil, fresh herbs and grated parmesan. Served with garlic aioli.'],['Bavarian pretzel sticks',14,'Served with housemade queso blanco.']]],
+ ['Pizzas',[['Double down pepperoni pizza',16.5,'Marinara, mozzarella, pepperoni, aged parmesan, hot honey drizzle.'],['Margherita burrata pizza',16.5,'Marinara, oven-dried tomatoes, burrata, fresh basil, roasted garlic oil.'],['Chicken tomato vodka pizza',16.5,'Grilled chicken, tomato vodka sauce, mozzarella, provolone, parmesan, grape tomatoes, basil.'],['Meat lover’s pizza',17,'Marinara, mozzarella, Italian sausage, pepperoni, smoked ham, bacon, basil, garlic oil.'],['Brussels & smoky bacon pizza',16.5,'Garlic oil, goat cheese, mozzarella, Brussels sprouts, smoked bacon, balsamic glaze.'],['Shrimp & roasted corn pizza',17.5,'Elote-style corn, roasted shrimp, mozzarella, queso fresco, cilantro, hot sauce.']]],
+ ['Wings & things',[['Chicken tenders',15.5,'Homestyle tenders with ranch, honey mustard or BBQ. Served with fries.'],['Crispy chicken wings',17.5,'Buffalo, lemon pepper, spicy ranch or red chili glaze. With ranch and fries.'],['Fish & chips',19.5,'Beer-battered cod with tartar sauce and fries.'],['Smoked brisket quesadilla',16.5,'Brisket, caramelized onions, roasted poblanos, cheddar-jack. With chips & salsa.'],['Grilled chicken quesadilla',16,'Grilled chicken, cheddar-jack, pico de gallo, pickled jalapeños. With chips & salsa.']]],
+ ['Burgers & hot dog',[['The Trilogy cheeseburger',19,'Three smash patties, three slices of American cheese, pickles, mayo and ketchup. With fries.'],['Classic bacon cheddar burger',17,'Two smashed patties, bacon, cheddar, lettuce, tomato, onion, pickles. With fries.'],['Truffle & mushroom smash burger',17.5,'Two smashed patties, roasted mushrooms, caramelized onions, Swiss, truffle aioli. With fries.'],['Classic footlong hot dog',16,'All-beef footlong with garlic aioli, mustard, ketchup and red onion relish. With fries.']]],
+ ['Bowls & salads',[['Santa Fe bowl',17,'Romaine, protein, cilantro lime rice, avocado, black beans, corn, pico, chili lime crema.'],['Asian bowl',17,'Soy-glazed protein, cilantro lime rice, seaweed salad, edamame, avocado, spicy aioli.'],['Chicken avocado Caesar salad',17,'Romaine, Caesar dressing, chicken, corn, tomato, avocado, croutons, parmesan.'],['Chicken Cobb salad',17,'Romaine, bacon, avocado, egg, queso fresco, chicken, herb ranch.']]],
+ ['Sandwiches',[['Crispy fish sandwich',17,'Beer-battered cod, pickles, coleslaw, tartar sauce. With fries.'],['Spicy chicken sandwich',16.5,'Hand-breaded chicken in chili oil with pickles, coleslaw and signature sauce. With fries.'],['Avocado chicken BLT',16.5,'Grilled chicken on sourdough with pesto aioli, avocado, bacon, lettuce, tomato. With fries.'],['Philly cheesesteak',17,'Shaved ribeye, mushrooms, onions, peppers and white queso on a hoagie. With fries.']]],
+ ['Sweet treats',[['Churro donut',11,'Warm donut in cinnamon sugar with vanilla ice cream, caramel and powdered sugar.'],['Warm brownie sundae',12,'Fudge brownie, vanilla ice cream, caramel, chocolate syrup, strawberries.'],['Chocolate chip cookie trio',10.5,'Three freshly baked chocolate chip cookies.'],['Malted milkshake',12,'Chocolate or vanilla, hand-spun, topped with whipped cream.'],['Chocolates & candy',8.5,'Choose one boxed candy.']]],
+ ['Popcorn',[['Bottomless popcorn',10,'Freshly popped in coconut oil, butter optional. Free refills.'],['Medium popcorn',9,'Freshly popped, butter optional. No refills.'],['Truffle parmesan popcorn',12,'Butter, herbs, parmesan and black truffle.'],['Cheddar & Cheetos popcorn',12,'Butter, cheddar blend and crunchy Cheetos.'],['Chocolate churro popcorn',12,'Butter, Mexican chocolate, cinnamon sugar and churro bites.']]]];
+const DRINKS=[['Coke',9],['Coke Zero',9],['Diet Coke',9],['Sprite',9],['Dr Pepper',9],['Fanta Orange',9],['Barq’s Root Beer',9],['Minute Maid Lemonade',9],['Gold Peak Brewed Tea',9],['Red ICEE (cherry)',11],['Blue ICEE (blue raspberry)',11],['Blackberry tea',10],['Mango tea',10],['Strawberry lemonade',10],['Blue raspberry lemonade',10],['Kiwi lemonade',10],['Pink lemonade',10]];
+const OTHERDRINKS=[['Mangonada',12,'Mango, lime, chamoy and Sprite with a Tajín rim. No refills.'],['Dirty cherry',10,'Grenadine, sweet cream and Coke, topped with whipped cream.'],['Strawberry guava',10,'Strawberry, guava, sweet cream and Sprite, topped with whipped cream.'],['Agua fresca',7,'Tamarindo, strawberry hibiscus mint, or lemon ginger basil.'],['Monster Energy',9.5,'Original or Zero Ultra.'],['Sparkling water',8,''],['Smartwater',8,''],['Coffee',5,''],['Water',0,'Free. Or use Request water.']];
+const SHORT={'Chicken tenders':'tenders','Truffle fries':'fries','The Trilogy cheeseburger':'Trilogy burger','Margherita burrata pizza':'margherita pizza','Warm brownie sundae':'brownie sundae','Red ICEE (cherry)':'red ICEE','Blue ICEE (blue raspberry)':'blue ICEE','Bottomless popcorn':'popcorn'};
+const HISTORY=[{d:'Nov 22',items:['Chicken tenders','Truffle fries','Coke']},{d:'Nov 8',items:['The Trilogy cheeseburger','Truffle fries','Blue ICEE (blue raspberry)']},{d:'Oct 25',items:['Margherita burrata pizza','Warm brownie sundae','Mango tea']}];
+let P={usual:['Chicken tenders','Truffle fries'],ud:'Coke',drink:'Coke',side:'Popcorn',speak:true,tray:false,silent:true,deliv:'together'};
+const RET=(()=>{try{const v=sessionStorage.getItem('cm-nav');sessionStorage.removeItem('cm-nav');return v==='toapp'}catch(e){return false}})();
+if(!RET){try{localStorage.removeItem('cm-prefs');localStorage.removeItem('cm-queue')}catch(e){}if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+try{Object.assign(P,JSON.parse(localStorage.getItem('cm-prefs')||'{}'))}catch(e){}
+if(!DRINKS.some(d=>d[0]===P.drink))P.drink='Coke';
+function curDrink(){if(typeof QUEUE!=='undefined')for(const q of QUEUE){if(q.x)continue;const d=q.items.find(n=>DRINKS.some(x=>x[0]===n));if(d)return d}return P.ud||P.drink}
+{const ok=FOODMENU.flatMap(c=>c[1].map(x=>x[0]));P.usual=(P.usual||[]).filter(n=>ok.includes(n));}
+if(P.ud===undefined||(P.ud&&!DRINKS.some(d=>d[0]===P.ud)))P.ud='Coke';
+const U=()=>P.usual.concat(P.ud?[P.ud]:[]);
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const TASKS=[
+ {id:'refill',name:'Request a drink refill',hint:'Your Coke is empty. Get a refill.',want:['Coke refill']},
+ {id:'usual',name:'Order a familiar food combination',hint:'Order chicken tenders and truffle fries, as you always do.',want:['Chicken tenders','Truffle fries']},
+ {id:'new',name:'Order an additional food item',hint:'You want something new: a churro donut.',want:['Churro donut']},
+ {id:'bill',name:'Request the final bill',hint:'The movie is ending. Ask for your check.',want:['bill']}];
+const EXPS=[
+ {id:'A1',name:'A1 · Physical service button',d:'Press, wait, speak, receive'},
+ {id:'A2',name:'A2 · Existing-style QR website',d:'Illustrative full ordering site'},
+ {id:'B',name:'B · Proposed Cinema Mode',d:'Before the movie setup, then quick actions'}];
+const SIDES=[['Popcorn','Popcorn refill',0,'Bottomless popcorn',10],['Fries','Fries refill',3,'Fries',7],['Truffle fries','Truffle fries refill',4,'Truffle fries',14],['Potato rings','Potato rings refill',3,'Potato rings',8],['Elote-style corn','Elote-style corn refill',3,'Elote-style corn',8],['Side salad','Side salad refill',3,'Side salad',7]];
+const REFILLPRICE={};SIDES.forEach(x=>REFILLPRICE[x[1]]=x[2]);Object.assign(REFILLPRICE,{'Side fries':3,'Side truffle fries':4,'Side potato rings':3,'Side elote-style corn':3});
+if(!SIDES.some(x=>x[0]===P.side))P.side='Popcorn';
+const sideOf=n=>SIDES.find(x=>x[0]===n)||SIDES[0];
+const MENU={};FOODMENU.forEach(([c,it])=>MENU[c]=it);MENU.Sides=SIDES.slice(1).filter(x=>x[0]!=='Truffle fries').map(x=>[x[3],x[4],'Side. After you order it, refills are $'+x[2]+'.']);MENU.Refills=DRINKS.map(d=>[d[0]+' refill',0,'Bottomless beverage refill.']);MENU.Drinks=[...DRINKS.map(d=>[d[0],d[1],'Bottomless: free refills.']),...OTHERDRINKS];
+function billRows(){const m=new Map();QUEUE.slice().reverse().forEach(q=>{if(q.x)return;q.items.forEach(n=>{if(n==='Check requested'||n==='Server to your seat')return;m.set(n,(m.get(n)||0)+1)})});return [...m].map(([n,c])=>[n,c,price(n)*c])}
+const TAX=0.0825;
+function checkoutHTML(){const sub=billRows().reduce((a,x)=>a+x[2],0),tax=Math.round(sub*TAX*100)/100,t=run.tip;
+ const tipAmt=t==='other'?(Math.max(0,parseFloat(run.tipOther)||0)):t?Math.round(sub*t)/100:0,tot=sub+tax+tipAmt;
+ const row=(l,v,id,b)=>'<div class="cmrow" style="cursor:default'+(b?';font-weight:600;color:#e3dfd6':'')+'">'+l+'<span'+(id?' id="'+id+'"':'')+'>$'+v.toFixed(2)+'</span></div>';
+ return '<div class="cmh"><b>Final check</b><span>Seat E7</span></div><div class="sheet" style="max-height:100%;overflow:auto">'+
+  row('Subtotal',sub)+row('Tax (8.25%, illustrative)',tax)+
+  '<p style="font-size:13px;color:#8d8a84;margin:6px 0 0">Add a tip (on subtotal)</p><div class="chips" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'+
+  [18,20,25].map(pc=>'<button class="chip" style="min-height:56px;padding:4px;line-height:1.25" data-a="tip" data-v="'+pc+'" aria-pressed="'+(t===pc)+'">'+pc+'%<br><small style="color:inherit;opacity:.75">$'+(Math.round(sub*pc)/100).toFixed(2)+'</small></button>').join('')+
+  '<button class="chip" style="min-height:56px;padding:4px" data-a="tip" data-v="other" aria-pressed="'+(t==='other')+'">Other</button></div>'+
+  (t==='other'?'<label style="display:flex;align-items:center;gap:8px;font-size:14px;color:#bdb8ae">Tip amount $<input id="tipother" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(run.tipOther||'')+'" style="flex:1;min-height:44px;font:16px Inter;border-radius:10px;border:1px solid #2d2b33;background:#17161b;color:#e3dfd6;padding:0 10px"></label>':'')+
+  row('Tip',tipAmt,'tipv')+row('Total',tot,'totv',1)+
+  (t===null||t===undefined?'<p style="font-size:13px;color:#8d8a84;margin:4px 0;text-align:center">Choose a tip to see payment options.</p>':
+  '<p style="font-size:13px;color:#8d8a84;margin:4px 0 0">Pay <span class="totx">$'+tot.toFixed(2)+'</span> now, or have a server bring the check</p>'+
+  '<button class="cmgo" style="background:#1d1c22;color:#e3dfd6;border:1px solid #3a3942" data-a="paycheck" data-v="Apple Pay">Pay with Apple Pay</button>'+
+  '<button class="cmgo" style="background:#1d1c22;color:#e3dfd6;border:1px solid #3a3942" data-a="paycheck" data-v="Google Pay">Pay with Google Pay</button>'+
+  '<button class="cmno" data-a="paycheck" data-v="server">Request bill from server</button>')+
+  '<button class="cmno" data-a="backbill">Back</button><p style="font-size:12px;color:#6f6c66;margin:0;text-align:center">Payments are simulated. No real charge is made.</p></div>'}
+function updTotals(){const sub=billRows().reduce((a,x)=>a+x[2],0),tax=Math.round(sub*TAX*100)/100,tip=Math.max(0,parseFloat(run.tipOther)||0),tot=sub+tax+tip;
+ const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent='$'+v.toFixed(2)};set('tipv',tip);set('totv',tot);document.querySelectorAll('.totx').forEach(e=>e.textContent='$'+tot.toFixed(2))}
+function billHTML(rowCls){const r=billRows(),tot=r.reduce((a,x)=>a+x[2],0);return (r.length?r.map(([n,c,p])=>'<div class="'+rowCls+'" style="cursor:default">'+esc(n)+(c>1?' \u00d7'+c:'')+'<span>'+money(p)+'</span></div>').join(''):'<p style="font-size:14px;opacity:.7;margin:0">No orders yet this visit.</p>')+'<div class="'+rowCls+'" style="cursor:default;font-weight:600">Total<span>$'+tot.toFixed(2)+'</span></div>'}
+const $=s=>document.querySelector(s),scr=$('#scr');
+const NOLOCK=!!document.querySelector('meta[name=nolock]');const FLOW=!!document.querySelector('meta[name=flow]'),FROMW=RET||FLOW;
+let task=TASKS[0],exp=EXPS[2],appear='light',run,timer,board={};
+try{board=JSON.parse(localStorage.getItem('cm-board')||'{}')}catch(e){}
+const money=n=>n?'$'+n.toFixed(2):'Free';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function reset(){clearInterval(timer);run={taps:0,t0:0,visits:0,done:false,cart:[],view:'start',pick:null,talk:false};paintLive();render()}
+function tap(){if(run.done)return;if(!run.t0){run.t0=performance.now();timer=setInterval(paintLive,100)}run.taps++;paintLive()}
+function secs(){return run.t0?((run.done||performance.now())-run.t0)/1000:0}
+function paintLive(){$('#lt').textContent=run.taps;$('#ls').textContent=secs().toFixed(1)+'s';$('#lv').textContent=run.visits;
+ $('#lstat').textContent=run.done?'Task complete. Recorded on the scoreboard.':run.t0?'Timing…':'Waiting for your first tap.'}
+function finish(){if(run.done)return;run.done=performance.now();clearInterval(timer);
+ board[task.id+exp.id]={taps:run.taps,s:(run.done-run.t0)/1000,v:run.visits};try{localStorage.setItem('cm-board',JSON.stringify(board))}catch(e){}paintLive();paintBoard()}
+function paintBoard(){$('#board').innerHTML=TASKS.map(t=>'<tr><td>'+t.name+'</td>'+EXPS.filter(e=>e.id!=='S').map(e=>{const r=board[t.id+e.id];return r?'<td>'+r.taps+' · '+r.s.toFixed(1)+'s</td>':'<td class="e">not run</td>'}).join('')+'</tr>').join('')}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;scr.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function wait(ms,next){const i=scr.querySelector('.bar i');if(i){i.style.transition='width '+ms+'ms linear';requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width='100%'))}const r=run;setTimeout(()=>{if(run===r&&!run.done){next();render()}},ms)}
+function set(view){if((view==='confirm'||view==='review')&&run.view!==view)run.knote='';run.view=view;render()}
+const noteBox=()=>'<label style="display:block;font-size:13px;color:#8d8a84;margin:6px 0">Note for the kitchen (optional)<textarea id="knote" maxlength="140" rows="2" placeholder="e.g. no onions, sauce on the side, nut allergy" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border-radius:10px;border:1px solid #3a3833;background:#15140f;color:#e3dfd6;font-family:inherit;font-size:14px;resize:none">'+esc(run.knote||'')+'</textarea></label>';
+const noteLine=n=>n?'<p style="font-size:13px;color:#a39d94;margin:4px 0">Kitchen note: \u201c'+esc(n)+'\u201d</p>':'';
+/* ---------- A1 physical button ---------- */
+const sayMap=()=>({refill:'"Could I get a '+curDrink()+' refill, please?"',usual:'"'+list(U())+', please."',new:'"Could I order a churro donut?"',bill:'"Could I have the check, please?"'});
+function A1(){scr.className='scr seat';const v=run.view;
+ if(v==='start')return '<p style="color:#a39d94">Your phone stays in your pocket. The button is on your armrest.</p><div class="arm"><button class="svc" data-a="press" aria-label="Press service button">SERVICE</button></div>';
+ if(v==='wait1')return '<div class="arm"><span class="svc on"></span></div><b>Button lit. Waiting for a server…</b><div class="bar"><i></i></div><p style="color:#a39d94;font-size:13px">Compressed placeholder wait. Real waits depend on staffing.</p>';
+ if(v==='talk')return '<b>A server crouches by your seat.</b><p style="color:#a39d94;font-size:14px;margin:0">Tell them, quietly, what you need:</p><div class="says">'+Object.entries(sayMap()).map(([k,s])=>'<button data-a="say" data-k="'+k+'">'+esc(s)+'</button>').join('')+'</div>';
+ if(v==='wait2')return '<b>The server heads back to the kitchen or bar…</b><div class="bar"><i></i></div><p style="color:#a39d94;font-size:13px">Compressed placeholder wait.</p>';
+ if(v==='recv')return '<b>The server returns with '+(task.id==='bill'?'your check':'your order')+'.</b><button class="go" data-a="recv">'+(task.id==='bill'?'Take the check':'Take the item')+'</button>';
+ return doneScreen('Request fulfilled','Phone screen time: 0 s. Server visits: '+run.visits+'. Spoken exchanges: 1.')}
+function A1act(a,el){
+ if(a==='press'){run.visits=0;set('wait1');wait(3500,()=>{run.visits++;paintLive();run.view='talk'})}
+ else if(a==='say'){if(el.dataset.k!==task.id){toast('That isn’t this task');return}set('wait2');wait(3500,()=>{run.visits++;paintLive();run.view='recv'})}
+ else if(a==='recv'){run.view='done';finish();render()}}
+/* ---------- A2 illustrative website ---------- */
+function A2(){scr.className='scr web'+(appear==='dark'?' dk':'');const v=run.view,n=run.cart.length;
+ const head='<div class="wh"><button data-a="menu" aria-label="Menu">☰</button><b>Seat Dining</b><button data-a="cart" aria-label="Cart">Cart ('+n+')</button></div>';
+ if(v==='start')return '<div class="wb" style="justify-content:center;align-items:center;text-align:center"><svg width="120" height="120" viewBox="0 0 12 12" aria-hidden="true">'+[...'101110110111100001110101000111101011'].map((b,i)=>b==='1'?'<rect x="'+(i%6*2)+'" y="'+(Math.floor(i/6)*2)+'" width="2" height="2" fill="currentColor"/>':'').join('')+'</svg><p class="sub">QR code on the seat-back tray</p><button class="wpri" style="width:100%" data-a="scan">Scan QR code</button></div>';
+ if(v==='home')return head+'<div class="wb"><div class="promo"><b>Tonight’s specials</b>Featured combos, seasonal shakes and more</div><p class="sub">Browse the menu</p><div class="cats">'+Object.keys(MENU).map(c=>'<button data-a="cat" data-c="'+c+'">'+c+'</button>').join('')+'</div><p class="sub">Delivering to seat E7 · Order history · Rewards · Help</p></div>';
+ if(v==='cat')return head+'<div class="wb"><button class="row" data-a="home" style="min-height:44px">← All categories</button><h2 style="color:inherit">'+esc(run.cat)+'</h2>'+MENU[run.cat].map(([nm,p])=>'<button class="row" data-a="item" data-n="'+esc(nm)+'">'+esc(nm)+'<span>'+money(p)+'</span></button>').join('')+'</div>';
+ if(v==='item'){const [nm,p,dsc]=run.pick;return head+'<div class="wb"><button class="row" data-a="back" style="min-height:44px">← '+esc(run.cat)+'</button><div class="promo" style="background:var(--wcard);color:inherit;min-height:120px"><b>'+esc(nm)+'</b>'+money(p)+(dsc?'<p class="sub" style="margin-top:6px">'+esc(dsc)+'</p>':'')+'</div><p class="sub">Size and options</p><select aria-label="Options"><option>Regular</option><option>Large</option></select><p class="sub">Special instructions (optional)</p><button class="wpri" data-a="add">Add to cart</button></div>'}
+ if(v==='cart')return head+'<div class="wb"><h2 style="color:inherit">Review your order</h2>'+(n?run.cart.map(x=>'<div class="row">'+esc(x)+'</div>').join(''):'<p class="sub">Your cart is empty.</p>')+'<p class="sub">Seat E7 · Pay at end of show</p><button class="wpri" data-a="place"'+(n?'':' disabled')+'>Place order</button><button class="row" data-a="home" style="min-height:44px">Continue browsing</button></div>';
+ if(v==='tab')return head+'<div class="wb"><h2 style="color:inherit">My account</h2><button class="row" data-a="home">Menu</button><button class="row" data-a="bill">My tab</button><button class="row">Order history</button><button class="row">Rewards</button></div>';
+ if(v==='bill')return head+'<div class="wb"><h2 style="color:inherit">My tab</h2>'+billHTML('row')+'<button class="wpri" data-a="check">Request check</button></div>';
+ if(v==='miss')return head+'<div class="wb"><h2 style="color:inherit">Order placed</h2><p class="sub">That order didn’t match the task. Keep going to complete it.</p><button class="wpri" data-a="home">Back to menu</button></div>';
+ return doneScreen('Order received','Your request has been sent to the kitchen.',true)}
+function A2act(a,el){
+ const go={scan:'home',home:'home',menu:'tab',cart:'cart',bill:'bill',back:'cat'};
+ if(go[a])return set(go[a]);
+ if(a==='cat'){run.cat=el.dataset.c;return set('cat')}
+ if(a==='item'){run.pick=MENU[run.cat].find(x=>x[0]===el.dataset.n);return set('item')}
+ if(a==='add'){run.cart.push(run.pick[0]);set('cat');return toast('Added to cart')}
+ if(a==='place'){const ok=task.want.every(w=>run.cart.includes(w));enqueue('Website order',run.cart);run.cart=[];if(ok){run.view='done';finish();render()}else set('miss');return}
+ if(a==='check'){if(task.id==='bill'){run.view='done';finish();render()}else toast('That isn’t this task')}}
+/* ---------- B Cinema Mode ---------- */
+const ic=p=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+p+'</svg>';
+const price=n=>{if(n in REFILLPRICE)return REFILLPRICE[n];for(const c in MENU)for(const x of MENU[c])if(x[0]===n)return x[1];return 0};
+const sideOrdered=sd=>QUEUE.some(q=>!q.x&&q.items.some(n=>SIDEMAP[n]===sd));
+const sideOffer=sd=>{const x=sideOf(sd);return sideOrdered(x[0])?{refill:true,item:x[1],price:x[2]}:{refill:false,item:x[3],price:x[4]}};
+const short=n=>SHORT[n]||n;
+const tiles=()=>[
+ ['refill','Drink refill',curDrink(),ic('<path d="M7 4h10l-1.5 16h-7z"/><path d="M12 4V1"/>'),[curDrink()+' refill'],0],
+ (o=>['side','Side refill',o.refill?sideOf(curSide())[0]+(o.price?' \u00b7 '+money(o.price):' \u00b7 free'):'Order a side first',ic('<path d="M6 9h12l-2 12H8z"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="6" r="2.5"/>'),[o.item],o.price])(sideOffer(curSide())),
+ ['usual','Order usual',U().map(short).join(' + ')||'Not set',ic('<path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.5l1.1-6L3.4 9.3l6-.8z"/>'),U().slice(),U().reduce((a,n)=>a+price(n),0)],
+ ['dessert','Order dessert','Sweet treats',ic('<path d="M5 11h14l-1.5 9h-11z"/><path d="M7 11a5 5 0 0 1 10 0"/>'),[],0],
+ ['server','Request server','Someone comes to you',ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),['Server to your seat'],0],
+ ['billt','View bill','Running tab',ic('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/>'),['bill'],0]];
+const SEC={usual:'<button class="plus sec" data-a="plus" aria-label="Open full menu without ordering your usual">Full menu</button>',
+ refill:'<div class="secs"><button class="plus sec" data-a="water" aria-label="Request water instead">'+ic('<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>').replace('width="22" height="22"','width="16" height="16"')+' Water</button><button class="plus sec" data-a="drinks" aria-label="See all drinks">Other</button></div>',
+ billt:'<button class="plus sec qbtn" data-a="queue" aria-label="View order queue">Queue</button>',
+ side:'<button class="plus sec" data-a="sidepick" aria-label="Choose a different side">Other</button>'};
+function B(){scr.className='scr cm';const v=run.view;
+ if(run.setup)return S();
+ if(v==='start')return '<div class="cmh"><b>CinemaFlow</b><span>Seat E7</span></div><div class="done" style="gap:12px"><button class="rec" data-a="pre" style="width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;min-height:88px"><p><b style="font:600 16px Archivo;color:#e3dfd6">Before the movie</b><span>Set up choices, reorder, or order your usual. Not timed.</span></p></button><button class="rec" data-a="open" style="width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;min-height:88px;border-color:#2c4b46"><p><b style="font:600 16px Archivo;color:#e3dfd6">During the movie</b><span>Open Cinema Mode. Timing starts here.</span></p></button><p style="font-size:12px;color:#6f6c66;margin:0">Your saved choices carry into Cinema Mode.</p></div>';
+ if(v==='queue')return qView();
+ if(v==='drinks')return '<div class="cmh"><b>Drinks</b><button class="cmno" data-a="cancel" style="min-height:44px;padding:0 12px">Back</button></div><div style="overflow:auto;flex:1"><p style="color:#6f6c66;font-size:12px;margin:8px 4px 2px">Bottomless \u00b7 free refills</p>'+DRINKS.map(x=>'<button class="cmrow" data-a="pick" data-n="'+esc(x[0])+'">'+esc(x[0])+'<span>'+money(x[1])+'</span></button>').join('')+'<p style="color:#6f6c66;font-size:12px;margin:12px 4px 2px">Refreshers &amp; more</p>'+OTHERDRINKS.filter(x=>x[0]!=='Water').map(x=>'<button class="cmrow" data-a="pick" data-n="'+esc(x[0])+'">'+esc(x[0])+'<span>'+money(x[1])+'</span></button>').join('')+'</div>';
+ if(v==='desserts')return '<div class="cmh"><b>Order dessert</b><button class="cmno" data-a="cancel" style="min-height:44px;padding:0 12px">Back</button></div><div style="overflow:auto;flex:1">'+MENU['Sweet treats'].map(x=>'<button class="cmrow" data-a="pick" data-n="'+esc(x[0])+'">'+esc(x[0])+'<span>'+money(x[1])+'</span></button>').join('')+'</div>';
+ if(v==='sides')return '<div class="cmh"><b>Pick a side</b><button class="cmno" data-a="cancel" style="min-height:44px;padding:0 12px">Back</button></div><div style="overflow:auto;flex:1">'+SIDES.map((x,i)=>{const o=sideOffer(x[0]);return '<button class="cmrow" data-a="sidego" data-v="'+i+'">'+esc(x[0])+(o.refill?' refill':' (first order, refills '+money(x[2]).toLowerCase()+' after)')+'<span>'+money(o.price)+'</span></button>'}).join('')+'</div>';
+ if(v==='home')return '<div class="cmh"><b>Cinema Mode</b>'+(NOLOCK?'<span>Seat E7</span>':'<button class="cmno" data-a="lock" style="min-height:40px;padding:0 12px;font-size:13px">Lock screen widget \u203a</button>')+'</div><div class="tiles">'+tiles().map(t=>'<div class="tw"><button class="tile" data-a="tile" data-k="'+t[0]+'"'+(t[0]==='side'&&!sideOffer(curSide()).refill?' aria-disabled="true" style="opacity:.45"':'')+'>'+t[3]+t[1]+'<small>'+t[2]+'</small></button>'+(SEC[t[0]]||'')+'</div>').join('')+'</div>';
+ if(v==='confirm'){const t=run.pick;return '<div class="cmh"><b>Confirm</b><span>Seat E7</span></div><div class="sheet"><b style="font:600 18px Archivo;color:#e3dfd6">'+esc(t.label)+'</b>'+t.items.map(x=>'<div class="cmrow" style="cursor:default">'+esc(x)+'<span>'+money(t.prices[x]||0)+'</span></div>').join('')+noteBox()+'<p style="font-size:13px;color:#8d8a84;margin:0">'+quietLine()+' Added to your tab.</p><button class="cmgo" data-a="ok">'+(t.total?'Confirm · '+money(t.total):'Send request')+'</button><button class="cmno" data-a="cancel">Cancel</button></div>'}
+ if(v==='menu')return '<div class="cmh"><b>Full menu</b><button class="cmno" data-a="cancel" style="min-height:44px;padding:0 12px">Close</button></div><div style="overflow:auto;flex:1"><p style="color:#6f6c66;font-size:12px;margin:8px 4px 2px">Recent orders · your account</p>'+HISTORY.map((h,i)=>'<button class="cmrow" data-a="recent" data-i="'+i+'">'+esc(h.d)+' · '+esc(h.items.map(short).join(', '))+'<span>'+money(h.items.reduce((a,n)=>a+price(n),0))+'</span></button>').join('')+Object.entries(MENU).map(([c,its])=>'<p style="color:#6f6c66;font-size:12px;margin:12px 4px 2px">'+c+'</p>'+its.map(([nm,p])=>'<button class="cmrow" data-a="pick" data-n="'+esc(nm)+'">'+esc(nm)+'<span>'+money(p)+'</span></button>').join('')).join('')+'</div>';
+ if(v==='checkout')return checkoutHTML();
+ if(v==='bill')return '<div class="cmh"><b>Your tab</b><span>Seat E7</span></div><div class="sheet" style="max-height:100%;overflow:auto">'+billHTML('cmrow')+'<button class="cmgo" data-a="check">Request final check</button><button class="cmno" data-a="cancel">Back</button></div>';
+ if(v==='miss')return '<div class="done"><b>Request sent</b><p style="font-size:14px">That wasn’t this task. Keep going to complete it.</p><button class="cmno" style="width:100%" data-a="cancel">Back to quick actions</button></div>';
+ if(v==='note')return '<div class="done"><span class="dot"></span><b>'+run.note[0]+'</b><p style="font-size:14px">'+run.note[1]+'<br>You can put your phone away.</p><button class="cmno" style="width:100%" data-a="cancel">Back to quick actions</button></div>';
+ if(v==='paydone'||run.view==='done')return payDone();
+ return '';}
+function payDone(){if(run.paid&&run.paid!=='server')return '<div class="done"><span class="dot"></span><b>Payment complete</b><p style="font-size:14px">Paid with '+esc(run.paid)+' (simulated).<br>Receipt saved to your account. Enjoy the rest of the movie.</p>'+(run.view==='paydone'?'<button class="cmno" style="width:100%" data-a="cancel">Back to quick actions</button>':'')+'</div>';
+ if(run.paid==='server')return '<div class="done"><span class="dot"></span><b>Check requested</b><p style="font-size:14px">Your server is on their way with the check.<br>You can put your phone away.</p>'+(run.view==='paydone'?'<button class="cmno" style="width:100%" data-a="cancel">Back to quick actions</button>':'')+'</div>';
+ return '<div class="done"><span class="dot"></span><b>Request sent</b><p style="font-size:14px">'+(run.paid==='server'?'Your server is on their way with the check.':task.id==='bill'?'Your check is on its way.':'Delivered quietly to seat E7.')+'<br>You can put your phone away.</p></div>'}
+function quietLine(){return (P.speak?'Delivered without speaking':'Delivered')+(P.tray?', left on your seat tray.':' to seat E7.')}
+const STAGES=['Received','Preparing','On the way','Delivered'],STEPMS=[0,8000,20000,32000];
+let QUEUE=[],qid=0;
+const SIDEMAP={'Side fries':'Fries','Side truffle fries':'Truffle fries','Side potato rings':'Potato rings','Side elote-style corn':'Elote-style corn'};SIDES.forEach(x=>{SIDEMAP[x[1]]=x[0];SIDEMAP[x[3]]=x[0]});
+function curSide(){if(typeof QUEUE!=='undefined')for(const q of QUEUE){if(q.x)continue;const f=q.items.find(n=>SIDEMAP[n]);if(f)return SIDEMAP[f]}return null}
+function saveQ(){if(FROMW)try{localStorage.setItem('cm-queue',JSON.stringify(QUEUE))}catch(e){}}
+function enqueue(label,items,note){QUEUE.unshift({id:++qid,label,items:items.slice(),t:Date.now(),x:false,note:(note||'').trim()});saveQ();paintQ();syncTasks();paintSaved()}
+function stage(q){const age=Date.now()-q.t;let i=0;STEPMS.forEach((m,k)=>{if(age>=m)i=k});return i}
+const pending=()=>QUEUE.filter(q=>!q.x&&stage(q)<3).length;
+function qView(){return '<div class="cmh"><b>Order queue</b><button class="cmno" data-a="cancel" style="min-height:44px;padding:0 12px">Back</button></div><div style="overflow:auto;flex:1"><p style="font-size:12px;color:#6f6c66;margin:0 4px 10px">Statuses advance on a simulated, compressed timeline.</p>'+
+ (QUEUE.length?QUEUE.map(q=>{const st=stage(q);return '<div class="qi"><p>'+esc(q.label)+'<span>'+esc(list(q.items))+'</span></p>'+noteLine(q.note)+(q.x?'<div class="qs"><b>Cancelled</b></div>':'<div class="steps">'+STAGES.map((n,k)=>'<i class="'+(k<=st?'on':'')+'"></i>').join('')+'</div><div class="qs"><b>'+STAGES[st]+'</b>'+(st===0?'<button class="cmno" style="min-height:40px;padding:0 12px" data-a="qcancel" data-i="'+q.id+'">Cancel</button>':'<span>'+(st===3?'Enjoy':'Can no longer cancel')+'</span>')+'</div>')+'</div>'}).join(''):'<div class="done"><b>Nothing pending</b><p style="font-size:14px">Requests you send will show here with their status.</p></div>')+'</div>'}
+function paintQ(){const b=scr.querySelector('.qbtn');if(b){const n=pending();b.textContent=n?'Queue \u00b7 '+n:'Queue'}}
+setInterval(()=>{if(exp.id==='B'&&run&&run.view==='queue')render();else paintQ()},1000);
+function Bfire(items){if(run.pick)enqueue(run.pick.label,items,run.knote);run.knote='';if(items[0]==='Server to your seat'||(items[0]==='Water'&&!task.want.includes('Water'))){run.note=items[0]==='Water'?['Water requested','Your water is on its way.']:['Server requested','Your server is on their way.'];return set('note')}const ok=task.want.length&&task.want.every(w=>items.includes(w));if(ok){run.view='done';finish();render()}else set('miss')}
+function Bact(a,el){
+ if(a==='open'||a==='cancel'){run.paid=null;return set('home')}
+ if(a==='queue')return set('queue');
+ if(a==='water'){run.pick={label:'Water',items:['Water'],total:0,prices:{}};return Bfire(['Water'])}
+ if(a==='sidepick')return set('sides');
+ if(a==='drinks')return set('drinks');
+ if(a==='sidego'){const x=SIDES[el.dataset.v],o=sideOffer(x[0]);run.pick={label:(o.refill?'Side refill: ':'Order side: ')+x[0],items:[o.item],total:o.price,prices:{[o.item]:o.price}};return set('confirm')}
+ if(a==='qcancel'){const q=QUEUE.find(x=>x.id==el.dataset.i);if(q&&stage(q)===0){q.x=true;saveQ();toast('Cancelled');syncTasks();paintSaved()}return render()}
+ if(a==='plus')return set('menu');
+ if(a==='tile'){const t=tiles().find(x=>x[0]===el.dataset.k);if(t[0]==='side'&&!sideOffer(curSide()).refill)return toast('Refills unlock after you order a side. Tap Other to order one.');if(t[0]==='billt')return set('bill');if(t[0]==='dessert')return set('desserts');
+  const prices={};t[4].forEach(i=>prices[i]=price(i));
+  run.pick={label:t[1],items:t[4],total:t[5],prices};
+  if(!t[5]&&t[0]==='server')return Bfire(t[4]);
+  return set('confirm')}
+ if(a==='pick'){let p;for(const c in MENU)for(const x of MENU[c])if(x[0]===el.dataset.n)p=x;run.pick={label:p[0],items:[p[0]],total:p[1],prices:{[p[0]]:p[1]}};return set('confirm')}
+ if(a==='recent'){const h=HISTORY[el.dataset.i],pr={};h.items.forEach(n=>pr[n]=price(n));run.pick={label:'Reorder from '+h.d,items:h.items,total:h.items.reduce((a,n)=>a+pr[n],0),prices:pr};return set('confirm')}
+ if(a==='ok')return Bfire(run.pick.items);
+ if(a==='check'){run.tip=null;run.tipOther='';return set('checkout')}
+ if(a==='tip'){run.tip=el.dataset.v==='other'?'other':+el.dataset.v;render();const i=document.getElementById('tipother');if(i)i.focus();return}
+ if(a==='backbill')return set('bill');
+ if(a==='paycheck'){const how=el.dataset.v;run.paid=how;enqueue(how==='server'?'Final check (server)':'Paid with '+how,['Check requested']);if(task.id==='bill'){run.view='done';finish();render()}else set('paydone')}}
+/* ---------- Before the movie setup ---------- */
+const FOOD=FOODMENU.flatMap(([c,it])=>it.map(x=>x[0]));
+const chip=(a,v,on,label)=>'<button class="chip" data-a="'+a+'" data-v="'+esc(v)+'" aria-pressed="'+on+'">'+esc(label||v)+'</button>';
+function S(){scr.className='scr st';
+ const tot=U().reduce((a,n)=>a+price(n),0);
+ if(run.view==='start')return '<div class="cmh"><b>Before the movie</b><button class="cmno" data-a="tocm" style="min-height:40px;padding:0 12px;font-size:13px">Cinema Mode ›</button></div><div class="done" style="color:#a39d94"><b style="font:700 22px Archivo;color:#e3dfd6">Anything to add before the movie?</b><p style="font-size:14px;margin:0 0 6px">Set up your choices now so you barely need your phone once the lights go down.</p>'+
+  '<button class="cmgo" style="width:100%" data-a="addch">Add or change choices</button>'+
+  (U().length?'<button class="cmno" style="width:100%;min-height:64px;text-align:left;padding:10px 14px" data-a="nousual">No thanks, order my usual<br><span style="font-size:13px;color:#8d8a84">'+esc(list(U()))+' · '+money(tot)+'</span></button>':'')+
+  '<button class="cmno" style="width:100%" data-a="skip">No thanks, nothing right now</button></div>';
+ const d=run.draft||(run.draft={food:[],drink:''}),cat=run.scat||(run.scat=FOODMENU[0][0]),dItems=d.food.concat(d.drink?[d.drink]:[]),dTot=dItems.reduce((a,n)=>a+price(n),0);
+ if(run.view==='menu')return '<div class="cmh"><b>Full menu</b><button class="cmno" data-a="back" style="min-height:44px;padding:0 12px">Back</button></div><div class="sb"><p class="cap">Tap Add to put an item in your choices.</p>'+
+  FOODMENU.concat([['Soda, tea & ICEE (bottomless)',DRINKS.map(x=>[x[0],x[1],'Free refills.'])],['Refreshers & more',OTHERDRINKS.filter(x=>x[0]!=='Water')]]).map(([c,it])=>'<section><h3>'+esc(c)+'</h3>'+it.map(x=>{const isD=DRINKS.some(y=>y[0]===x[0]),on=isD?d.drink===x[0]:d.food.includes(x[0]);return '<div class="rec" style="margin-bottom:6px"><p>'+esc(x[0])+' · '+money(x[1])+(x[2]?'<span>'+esc(x[2])+'</span>':'')+'</p><div>'+chip(isD?'ddrink':'dfood',x[0],on,on?'Added ✓':'Add')+'</div></div>'}).join('')+'</section>').join('')+'</div>';
+ const itemRows=it=>it.map(n=>'<div class="brow" style="display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid rgba(128,128,128,.25);font-size:14px"><span>'+esc(n)+'</span><span>'+money(price(n))+'</span></div>').join('')+'<div style="display:flex;justify-content:space-between;padding:10px 4px;font-weight:600"><span>Subtotal</span><span>$'+it.reduce((a,n)=>a+price(n),0).toFixed(2)+'</span></div>';
+ if(run.view==='savedusual'){const it=U();return '<div class="cmh"><b>Before the movie</b><button class="cmno" data-a="tocm" style="min-height:40px;padding:0 12px;font-size:13px">Cinema Mode ›</button></div>'+'<div class="done" style="overflow:auto"><span class="dot"></span><b>Saved as your usual</b><p style="font-size:13px;color:#6f6c66;margin:4px 0 8px">Want it now, before the movie starts?</p><div style="width:100%;text-align:left">'+itemRows(it)+'</div><button class="cmgo" style="width:100%" data-a="orderusual">Order this now · $'+it.reduce((a,n)=>a+price(n),0).toFixed(2)+'</button><button class="cmno" style="width:100%;margin-top:8px" data-a="savego">Not now, continue to Cinema Mode</button></div>'}
+ if(run.view==='review'){const it=run.ordered||[];return '<div class="cmh"><b>Before the movie</b><button class="cmno" data-a="tocm" style="min-height:40px;padding:0 12px;font-size:13px">Cinema Mode ›</button></div>'+'<p style="color:#6f6c66;font-size:12px;margin:8px 4px 2px">Review your pre-show order</p><div style="overflow:auto;flex:1">'+itemRows(it)+'<p style="font-size:13px;color:#6f6c66;margin:6px 4px">Arrives before the movie starts. '+esc(quietLine())+' Tax and tip are added on your final check.</p>'+noteBox()+'</div><button class="cmgo" style="width:100%" data-a="placepre">Place order · $'+it.reduce((a,n)=>a+price(n),0).toFixed(2)+'</button><button class="cmno" style="width:100%;margin-top:8px" data-a="revback">Back</button>'}
+ if(run.view==='ordered'){const it=run.ordered||U();return '<div class="cmh"><b>Before the movie</b><button class="cmno" data-a="tocm" style="min-height:40px;padding:0 12px;font-size:13px">Cinema Mode ›</button></div>'+'<div class="done" style="overflow:auto"><span class="dot"></span><b>Order confirmed</b><p style="font-size:13px;color:#6f6c66;margin:4px 0 8px">Confirmation #'+esc(run.conf||'')+' · added to your queue and bill</p><div style="width:100%;text-align:left">'+itemRows(it)+noteLine(run.ordNote)+'</div><p style="font-size:14px">Arriving before the movie starts. '+esc(quietLine())+'</p><button class="cmgo" style="width:100%" data-a="savego">Continue to Cinema Mode</button></div>'}
+ return '<div class="cmh"><b>Before the movie</b><button class="cmno" data-a="tocm" style="min-height:40px;padding:0 12px;font-size:13px">Cinema Mode ›</button></div><div class="sb">'+
+ '<section><h3>Build your choices</h3><p class="cap">Nothing is preselected. Your saved usual stays as it is unless you save new choices.</p><button class="chip" data-a="details" style="width:100%;margin-bottom:8px">See full menu with descriptions ›</button>'+
+ '<div class="chips" style="margin-bottom:8px">'+FOODMENU.map(([c])=>chip('scat',c,c===cat)).join('')+'</div>'+
+ '<div class="chips">'+MENU[cat].map(x=>chip('dfood',x[0],d.food.includes(x[0]),x[0]+' · '+money(x[1]))).join('')+'</div>'+
+ '<p class="cap" style="margin-top:10px">Add a drink</p><div class="chips">'+DRINKS.map(x=>chip('ddrink',x[0],d.drink===x[0])).join('')+'</div>'+
+ '<div class="rec" style="margin-top:10px"><p>'+(dItems.length?esc(list(dItems))+'<span>'+money(dTot)+'</span>':'Nothing selected yet<span>Current usual: '+esc(list(U())||'none')+'</span>')+'</p></div></section>'+
+ '<section><h3>Recent orders</h3><p class="cap">From your account history (sample data)</p>'+HISTORY.map((h,i)=>'<div class="rec"><p>'+esc(list(h.items))+'<span>'+esc(h.d)+' · '+money(h.items.reduce((a,n)=>a+price(n),0))+'</span></p><div>'+chip('usehist',i,false,'Use these')+chip('reorder',i,false,'Reorder now')+'</div></div>').join('')+'</section>'+
+ '<section><h3>Refill drink</h3><p class="cap">Drink refill always refills the drink you ordered. This is only used if you haven\u2019t ordered one yet.</p><div class="chips">'+DRINKS.map(x=>chip('drink',x[0],P.drink===x[0])).join('')+'</div></section>'+
+ '<section><h3>Quiet service</h3><div class="chips">'+chip('q','speak',P.speak,'Deliver without speaking')+chip('q','tray',P.tray,'Leave on seat tray')+chip('q','silent',P.silent,'Silent on-screen updates')+'</div></section>'+
+ '<section><h3>Delivery</h3><div class="seg">'+chip('deliv','together',P.deliv==='together','All together')+chip('deliv','ready',P.deliv==='ready','As each is ready')+'</div></section></div>'+
+ '<div class="stf" style="display:flex;gap:8px"><button class="cmno" style="flex:1" data-a="dorder">Order now</button><button class="cmgo" style="flex:1.4" data-a="dsave">'+(dItems.length?'Save as my usual':'Save · Cinema Mode')+'</button></div>'}
+function saveP(){try{localStorage.setItem('cm-prefs',JSON.stringify(P))}catch(e){}syncTasks();paintSaved()}
+function Sact(a,el){const v=el.dataset.v,sc=scr.querySelector('.sb'),y=sc?sc.scrollTop:0;
+ const d=run.draft||(run.draft={food:[],drink:''});
+ if(a==='tocm'){run.setup=false;run.draft=null;run.view='home';return render()}
+ if(a==='usehist'){d.food=HISTORY[v].items.filter(n=>FOOD.includes(n));d.drink=HISTORY[v].items.find(n=>DRINKS.some(x=>x[0]===n))||'';toast('Added to your choices')}
+ else if(a==='dfood'){d.food=d.food.includes(v)?d.food.filter(x=>x!==v):[...d.food,v];if(run.view==='menu'){render();const n=scr.querySelector('.sb');if(n)n.scrollTop=y;return}}
+ else if(a==='ddrink'){d.drink=d.drink===v?'':v;if(run.view==='menu'){render();const n=scr.querySelector('.sb');if(n)n.scrollTop=y;return}}
+ else if(a==='scat')run.scat=v;
+ else if(a==='details')return set('menu');
+ else if(a==='back')return set('edit');
+ else if(a==='dorder'){const it=d.food.concat(d.drink?[d.drink]:[]);if(!it.length)return toast('Pick something first');run.ordered=it;run.preLabel='Pre-show order';run.revFrom='edit';return set('review')}
+ else if(a==='placepre'){enqueue(run.preLabel||'Pre-show order',run.ordered,run.knote);run.ordNote=(run.knote||'').trim();run.knote='';run.conf=String(1000+Math.floor(Math.random()*9000));return set('ordered')}
+ else if(a==='revback'){return set(run.revFrom||'start')}
+ else if(a==='dsave'){if(d.food.length||d.drink){P.usual=d.food.slice();P.ud=d.drink;saveP();return set('savedusual')}a='savego'}
+ else if(a==='orderusual'){run.ordered=U();run.preLabel='Pre-show order: your usual';run.revFrom='savedusual';return set('review')}
+ else if(a==='reorder'){enqueue('Reorder from '+HISTORY[v].d,HISTORY[v].items);toast('Sent for pre-show delivery');return}
+ else if(a==='addch')return set('edit');
+ else if(a==='nousual'){run.ordered=U();run.preLabel='Pre-show order: your usual';run.revFrom='start';return set('review')}
+ else if(a==='skip')a='savego';
+ else if(a==='drink')P.drink=v;else if(a==='side')P.side=v;else if(a==='q')P[v]=!P[v];else if(a==='deliv')P.deliv=v;
+ if(a==='savego'){saveP();run.setup=false;run.view='start';run.draft=null;render();return toast('Saved. Movie time: open Cinema Mode.')}
+ saveP();render();const n=scr.querySelector('.sb');if(n)n.scrollTop=y}
+function syncTasks(){const cd=curDrink();TASKS[0].want=[cd+' refill'];TASKS[0].hint='Your '+cd+' is empty. Get a refill.';
+ TASKS[1].want=U();TASKS[1].hint=U().length?'Order your usual: '+list(U())+'.':'Set a usual in Before the movie first.';
+ $('#tasks').innerHTML=TASKS.map((t,i)=>'<button data-i="'+i+'" aria-pressed="'+(t===task)+'">'+t.name+'<small>'+esc(t.hint)+'</small></button>').join('')}
+function paintSaved(){$('#saved').innerHTML='<p class="kv">Usual: <b>'+esc(list(U())||'Not set')+'</b></p><p class="kv">Refill drink: <b>'+esc(curDrink())+'</b> (your last ordered drink)</p><p class="kv">Side for refills: <b>'+esc(curSide()||'None yet (order a side first)')+'</b></p><p class="kv">Quiet service: <b>'+esc([P.speak&&'no speaking',P.tray&&'seat tray',P.silent&&'silent updates'].filter(Boolean).join(', ')||'Off')+'</b></p>'}
+function doneScreen(t,s,web){return '<div class="wb" style="justify-content:center;align-items:center;text-align:center;gap:8px"><b style="font:700 20px Archivo">'+t+'</b><p class="sub" style="color:'+(web?'var(--wsub)':'#a39d94')+'">'+s+'</p></div>'}
+function render(){
+ let h=exp.id==='A1'?A1():exp.id==='A2'?A2():B();scr.innerHTML=h;paintQ();
+ if(run.done){const box=scr.querySelector('.done')||scr.querySelector('.wb');if(box){const bt=document.createElement('button');bt.className=exp.id==='A2'?'wpri':'cmno';bt.style.width='100%';bt.style.marginTop='8px';bt.dataset.a='again';bt.textContent=exp.id==='B'?'Back to quick actions':'Start again';box.appendChild(bt)}}
+ $('#taskline').innerHTML=(exp.id==='B'&&run.setup)?'<b>Before the movie</b><span>Preload your choices while the lights are up. Not timed.</span>':'<b>'+task.name+'</b><span>'+esc(task.hint)+' Using '+exp.name.split('·')[1].trim()+'.</span>'}
+function pick(list,el,cb){[...list.children].forEach(b=>b.setAttribute('aria-pressed',b===el));cb()}
+$('#exps').innerHTML=EXPS.map((e,i)=>'<button data-i="'+i+'" aria-pressed="'+(e===exp)+'">'+e.name+'<small>'+e.d+'</small></button>').join('');
+$('#tasks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick($('#tasks'),b,()=>{task=TASKS[b.dataset.i];reset()})});
+$('#exps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick($('#exps'),b,()=>{exp=EXPS[b.dataset.i];reset()})});
+$('#appear').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick($('#appear'),b,()=>{appear=b.dataset.v;render()})});
+$('#restart').onclick=reset;$('#clear').onclick=()=>{board={};try{localStorage.removeItem('cm-board')}catch(e){}paintBoard()};
+function act(e){const el=e.target.closest('[data-a]');if(!el)return;if(el.dataset.a==='lock')return goLock();if(exp.id==='B'&&run.setup)return Sact(el.dataset.a,el);if(exp.id==='B'&&el.dataset.a==='pre'&&!run.t0){run.setup=true;run.view='start';return render()}if(run.done){if(el.dataset.a==='again'){reset();if(exp.id==='B'){run.view='home';render()}}return}e.stopPropagation();tap();const a=el.dataset.a;
+ ({A1:A1act,A2:A2act,B:Bact})[exp.id](a,el)}
+scr.addEventListener('click',act);
+scr.addEventListener('input',e=>{if(e.target.id==='knote')run.knote=e.target.value;if(e.target.id==='tipother'){run.tipOther=e.target.value;updTotals()}});
+
+if(RET){try{JSON.parse(localStorage.getItem('cm-queue')||'[]').forEach(x=>QUEUE.push(x));qid=QUEUE.reduce((m,x)=>Math.max(m,x.id||0),0)}catch(e){}}
+syncTasks();paintSaved();paintBoard();reset();
+function goLock(){try{localStorage.setItem('cm-queue',JSON.stringify(QUEUE))}catch(e){}try{sessionStorage.setItem('cm-nav','tolock')}catch(e){}location.href=document.querySelector('meta[name=lock-url]').content}
+if(!NOLOCK){const lb=$('#lockbtn');lb.hidden=false;lb.onclick=goLock}
+if(FLOW&&!RET){exp=EXPS.find(e=>e.id==='B');[...$('#exps').children].forEach(b=>b.setAttribute('aria-pressed',EXPS[b.dataset.i]===exp));render()}
+if(RET){exp=EXPS.find(e=>e.id==='B');[...$('#exps').children].forEach(b=>b.setAttribute('aria-pressed',EXPS[b.dataset.i]===exp));run.view='home';render()}
+}
+</script>
+</body>
+</html>

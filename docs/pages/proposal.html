@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CinemaFlow: Cinema Mode Feature Proposal</title><link rel="stylesheet" href="style.css"></head><body>
+<p class="noprint dl" style="text-align:center;margin:14px 0 0;font-size:10pt"><a href="proposal.pdf">Download PDF</a></p>
+<div class="page">
+<h1>Cinema Mode: Feature Proposal</h1>
+<div class="meta">CinemaFlow · Status: proposal, pre-validation. Nothing here is a research finding. Screens are from the interactive prototype.</div>
+<div class="call"><b>The innovation is not digital ordering.</b> The theater I visit already has a physical seat button and a QR code that opens a full ordering website. Cinema Mode enhances both. It reduces friction and distraction during the movie through contextual UX, personalization, and streamlined service.</div>
+
+<h2>1. Today's experience and what I've noticed</h2>
+<p>There are two ways to get something mid-movie. You can <b>press the seat button</b>: a server comes, you explain what you want in the dark, and they come back with it. Or you can <b>scan the QR code</b>, which opens a full ordering website built for browsing, not for a dark, quiet auditorium. These are my own observations as a customer. They are hypotheses, not validated with other customers.</p>
+<table><tr><th style="width:52%">Firsthand observation</th><th>Hypothesis it suggests</th></tr>
+<tr><td>The QR code opens a full website, not a compact, movie-specific screen.</td><td>A general-purpose site isn't designed for low light and short attention.</td></tr>
+<tr><td>A refill or a familiar item can take several menus and screens.</td><td>Repeat requests could be one tap.</td></tr>
+<tr><td>Phones not in dark mode show bright pages that can distract neighbors.</td><td>The ordering screen's own theme, not the phone setting, should decide how bright it looks.</td></tr>
+<tr><td>The button is simpler, but it means server visits and conversation during the film.</td><td>Some customers trade digital convenience for simplicity. This is not a claim about most customers.</td></tr></table>
+
+<h2>2. Problem and opportunity</h2>
+<p><b>Problem.</b> Digital ordering exists, but it isn't built for the low-light, low-distraction setting of a movie. Customers choose between a <b>simple button that needs a staff conversation</b> and a <b>website that can take too much navigation, attention, and screen light</b>.</p>
+<p><b>How might we</b> make in-theater digital ordering as easy as pressing the seat button, while cutting screen exposure, talking, and unnecessary service interruptions?</p>
+<p><b>Design principle: design for the moment of use.</b> Decisions happen <b>before the movie</b>, while lights are up. <b>During the movie</b>, only one-tap actions remain. <b>At the end</b>, checkout takes seconds.</p>
+
+<h2>3. Proposed experience</h2>
+<div class="shots" style="grid-template-columns:repeat(4,1fr)">
+<figure><img src="img/1-premovie-prompt.png" alt="Before the movie prompt"><figcaption><b>Before the movie.</b> One prompt: add choices, order my usual, or nothing now.</figcaption></figure>
+<figure><img src="img/3-review.png" alt="Pre-show order review with kitchen note"><figcaption><b>Review and confirm.</b> Every item and price, plus an optional kitchen note.</figcaption></figure>
+<figure><img src="img/5-cinema-mode.png" alt="Cinema Mode quick actions"><figcaption><b>Cinema Mode.</b> Six dark tiles for the most common requests.</figcaption></figure>
+<figure><img src="img/9-lock-widget.png" alt="Lock screen widget"><figcaption><b>Lock screen widget.</b> Refills and server without unlocking.</figcaption></figure>
+</div>
+</div>
+
+<div class="page pb">
+<div class="two">
+<div>
+<h3>Before the movie (extends the existing website)</h3>
+<ul>
+<li>A single prompt: <b>Add or change choices</b>, <b>No thanks, order my usual</b>, or <b>No thanks, nothing right now</b>.</li>
+<li>Setup starts with nothing preselected. It links to the full menu with descriptions and shows recent orders from the account to reorder or save as the usual.</li>
+<li>Every pre-show order goes through an itemized <b>review</b> (with an optional kitchen note) and an itemized <b>confirmation</b>. Saving a new usual offers to order it right away.</li>
+</ul>
+<h3>During the movie (Cinema Mode)</h3>
+<ul>
+<li><b>Drink refill</b> refills the drink you ordered. It also has <b>Water</b>, and <b>Other</b> for the drinks menu.</li>
+<li><b>Side refill</b> unlocks only after you've ordered a side, and then refills that side. The first order of a side is full price.</li>
+<li><b>Order usual</b> (with <b>Full menu</b>), <b>Order dessert</b>, and <b>Request server</b> ("on their way").</li>
+<li><b>View bill</b> shows every order, with a <b>Queue</b> that tracks status and allows cancelling while an order is still received.</li>
+<li>Charged actions take one confirm step. Free ones send immediately. Confirmations are dim and say you can put the phone away.</li>
+</ul>
+</div>
+<div>
+<div class="shots" style="grid-template-columns:1fr 1fr">
+<figure><img src="img/7-queue.png" alt="Order queue"><figcaption><b>Queue.</b> Status for every request, with kitchen notes.</figcaption></figure>
+<figure><img src="img/8-checkout.png" alt="Final check with tip options"><figcaption><b>Final check.</b> Tax, tips of 18/20/25% or Other, then Apple Pay, Google Pay, or a server.</figcaption></figure>
+</div>
+</div>
+</div>
+<h3>Lock screen widget and checkout</h3>
+<p>A lock-screen widget keeps the three most common mid-movie requests (drink refill, side refill, request server) one tap away without unlocking the phone. It uses what you actually ordered. Anything that costs money asks for a face or passcode check, and tapping the widget opens the full app. At the end, <b>Request final check</b> shows subtotal, tax, and tip options with dollar amounts, then pay in the app or ask for the bill.</p>
+<p><b>Visual rules.</b> Always dark, whatever the phone's setting; WCAG AA contrast; targets of at least 48 px; no imagery or animation mid-film. <b>Limit:</b> a web page cannot change the phone's physical brightness. Cinema Mode reduces emitted light only through its own dark design, and does not claim otherwise.</p>
+
+<h2>4. How we'll know it works</h2>
+<div class="two">
+<div><p><b>Primary metric:</b> median active screen time per completed in-theater request.</p>
+<p><b>Supporting:</b> taps per request, completion rate, digital adoption, button usage, server visits per seat, refill time, satisfaction, revenue per customer.</p>
+<p><b>Guardrails:</b> distraction complaints, wait time, order accuracy, accessibility, accidental purchases, staff workload, abandonment.</p></div>
+<div><p><b>Validation plan.</b> Interviews with 10 to 15 moviegoers, observation of showtimes with staff, and usability tests in a darkened room comparing the button, a conventional website, and Cinema Mode. Then, only if discovery supports it, an opt-in pilot against matched control showtimes.</p>
+<p class="small">Prototype tap and time counts are simulated measurements, useful for walkthroughs, not evidence. No baselines exist yet.</p></div>
+</div>
+
+<h2>5. Recommendation</h2>
+<p>Build Cinema Mode as an <b>enhancement to the existing digital ordering system</b>, not a replacement and not a mandatory standalone app. The physical button stays. The full menu stays one tap away. Cinema Mode is an optional, faster, context-aware way to order that customers choose for themselves. Next step: run the discovery research before committing build effort.</p>
+<p class="small">Related: one-page PRD, customer journey, research and experiment plan, and the interactive prototype (A1 button, A2 illustrative website, B Cinema Mode), all in the CinemaFlow folder.</p>
+</div>
+</body></html>

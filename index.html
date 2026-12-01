@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cinema Mode: a PM feature proposal</title>
+<meta name="description" content="A product proposal, PRD and interactive prototype for ordering food in a dine-in theater without bright screens or server conversations mid-movie.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cinema Mode: a PM feature proposal">
+<meta property="og:description" content="Proposal, one-page PRD and a clickable prototype for low-distraction in-theater ordering.">
+<meta property="og:image" content="https://shantanurvinchurkar-oss.github.io/cinemaflow-demo/og.png">
+<meta property="og:url" content="https://shantanurvinchurkar-oss.github.io/cinemaflow-demo/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101418;color:#e8ecea;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:40px 20px 56px}
+.eyebrow{color:#7fc4b8;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.1;margin:8px 0 12px}
+.lede{color:#c3ccc9;font-size:18px;max-width:640px;margin:0 0 24px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+.btn{display:inline-block;padding:13px 20px;border-radius:12px;text-decoration:none;font-weight:600}
+.primary{background:#6fb5a8;color:#0c1513}
+.ghost{border:1px solid #33403d;color:#e8ecea}
+.shots{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;margin:0 -20px 36px;padding-left:20px;padding-right:20px;scroll-snap-type:x mandatory}
+.shots img{height:360px;border-radius:18px;scroll-snap-align:start;flex:none}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#7fc4b8;margin:32px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{display:block;background:#171d22;border:1px solid #26302e;border-radius:14px;padding:16px;color:inherit;text-decoration:none}
+.card:hover{border-color:#6fb5a8}
+.card b{display:block;font-size:17px;margin-bottom:4px}
+.card span{color:#9fabA7;font-size:14px}
+.note{color:#8a9692;font-size:13px;margin-top:40px;border-top:1px solid #26302e;padding-top:16px}
+p{margin:0 0 12px}
+</style></head><body><div class="wrap">
+<div class="eyebrow">CinemaFlow · Product management case study</div>
+<h1>Cinema Mode</h1>
+<p class="lede">Dine-in theaters already offer a seat button and QR ordering. Cinema Mode makes digital ordering as easy as the button, with less screen light, less talking and fewer interruptions during the film.</p>
+<div class="cta">
+<a class="btn primary" href="prototype/index.html">Try the prototype</a>
+<a class="btn ghost" href="docs/pages/proposal.pdf">Read the proposal (PDF)</a>
+</div>
+<div class="shots">
+<img src="docs/pages/img/1-premovie-prompt.png" alt="Before the movie prompt">
+<img src="docs/pages/img/3-review.png" alt="Order review">
+<img src="docs/pages/img/5-cinema-mode.png" alt="Cinema Mode quick actions">
+<img src="docs/pages/img/7-queue.png" alt="Order queue">
+<img src="docs/pages/img/9-lock-widget.png" alt="Lock screen widget">
+<img src="docs/pages/img/8-checkout.png" alt="Checkout">
+</div>
+
+<h2>The idea</h2>
+<p>Make decisions <b>before the movie</b> while the lights are up. <b>During the movie</b>, keep only six dark one-tap actions: drink refill, side refill, order your usual, dessert, request a server and view the bill. <b>After</b>, check out in seconds. A lock screen widget handles refills and the server without unlocking the phone.</p>
+
+<h2>Interactive demos</h2>
+<div class="grid">
+<a class="card" href="prototype/index.html"><b>Full prototype</b><span>Compare the seat button, a conventional QR site and Cinema Mode on the same four tasks, with tap and time counts.</span></a>
+<a class="card" href="demos/app-only/index.html"><b>App only</b><span>Just the Cinema Mode flow, from pre-movie setup to checkout.</span></a>
+<a class="card" href="widget/index.html"><b>Lock screen widget</b><span>Refills and server requests without unlocking the phone.</span></a>
+</div>
+
+<h2>Documents</h2>
+<div class="grid">
+<a class="card" href="docs/pages/proposal.pdf"><b>Feature proposal</b><span>2 pages. Observations, problem, proposed experience, recommendation.</span></a>
+<a class="card" href="docs/pages/prd.pdf"><b>One-page PRD</b><span>Users, requirements, metrics, risks.</span></a>
+<a class="card" href="docs/pages/journey.pdf"><b>Customer journey</b><span>Current vs. proposed journey and touchpoints.</span></a>
+<a class="card" href="docs/pages/experiment.pdf"><b>Research and experiment plan</b><span>Hypotheses, methods, pilot design, decision rules.</span></a>
+</div>
+
+<p class="note">Independent portfolio project, not affiliated with any theater or brand. Observations are the author's own as a customer and are hypotheses, not research findings. Prototype timings are simulated.</p>
+</div></body></html>

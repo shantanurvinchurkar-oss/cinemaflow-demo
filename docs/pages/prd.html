@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CinemaFlow: Cinema Mode One-Page PRD</title><link rel="stylesheet" href="style.css"><style>body{font-size:8.4pt;line-height:1.3}table{font-size:7.9pt}th,td{padding:1.8px 4px}h2{margin:6px 0 2px}p{margin:0 0 3px}</style></head><body>
+<p class="noprint dl" style="text-align:center;margin:14px 0 0;font-size:10pt"><a href="prd.pdf">Download PDF</a></p>
+<div class="page">
+<h1 style="font-size:16pt">Cinema Mode: One-Page PRD</h1>
+<div class="meta" style="margin-bottom:3px"><b>Feature:</b> low-light quick-action layer on the existing QR ordering website, plus a lock screen widget · <b>Status:</b> draft, pending discovery research · <b>Not in scope:</b> replacing the website, removing the seat button, a mandatory native app, controlling screen brightness</div>
+<div class="two" style="gap:10px">
+<div><h2>Problem</h2><p>Digital ordering already exists, but it isn't built for a dark auditorium. Customers choose between a simple seat button that needs a staff conversation and a full website that takes navigation, attention, and screen light. These come from firsthand observation and are hypotheses to validate.</p></div>
+<div><h2>Goal and users</h2><p>Make in-movie digital ordering as easy as pressing the button, with less screen time, talking, and interruption. <b>Repeat diner:</b> wants a refill or usual fast. <b>Considerate viewer:</b> avoids phone light and talking mid-film. <b>Servers and kitchen:</b> get clear, consolidated requests.</p></div>
+</div>
+<h2>Requirements</h2>
+<table><tr><th style="width:5%">ID</th><th>Requirement</th><th style="width:8%">Priority</th></tr>
+<tr><td>R1</td><td><b>Pre-movie prompt:</b> Add or change choices, "No thanks, order my usual" (items and price shown), or "No thanks, nothing right now".</td><td>Must</td></tr>
+<tr><td>R2</td><td><b>Setup</b> opens with nothing preselected, links to the full menu with descriptions, and shows recent orders from the account to reorder or save as the usual (food plus a drink).</td><td>Must</td></tr>
+<tr><td>R3</td><td><b>Review and confirm:</b> every pre-show order shows each item, price, and subtotal before placing, then an itemized confirmation with a number. Saving a new usual offers "Order this now".</td><td>Must</td></tr>
+<tr><td>R4</td><td><b>Kitchen note:</b> optional note (140 characters) on every order before placing. It shows on the confirmation and in the queue.</td><td>Must</td></tr>
+<tr><td>R5</td><td><b>Cinema Mode</b> is offered, not forced, at showtime. Six tiles: Drink refill (+ Water, Other), Side refill (+ Other), Order usual (+ Full menu), Order dessert, Request server, View bill (+ Queue). Every screen can return to Cinema Mode.</td><td>Must</td></tr>
+<tr><td>R6</td><td><b>Refills follow real orders:</b> drink refill uses the last drink ordered. Side refill stays locked until a side is ordered, then refills it at the refill price. A first side order is full price.</td><td>Must</td></tr>
+<tr><td>R7</td><td><b>Confirmation rules:</b> charged actions take one confirm step; free ones (water, server, free refills) send at once. Confirmations are dim and say the phone can be put away. Server request says "on their way".</td><td>Must</td></tr>
+<tr><td>R8</td><td><b>Always dark</b> regardless of system setting; WCAG AA contrast; targets of at least 48 px; screen reader and large-text support; no claim to change physical brightness.</td><td>Must</td></tr>
+<tr><td>R9</td><td>Requests use the same order and kitchen system as the website, tagged with seat, quiet preferences, and notes.</td><td>Must</td></tr>
+<tr><td>R10</td><td><b>Bill and queue:</b> the bill lists every order and refill. The queue shows Received, Preparing, On the way, Delivered, with cancel while Received.</td><td>Should</td></tr>
+<tr><td>R11</td><td><b>Final check:</b> subtotal, tax, tips of 18/20/25% (dollar amounts shown) or Other, live total, then Apple Pay, Google Pay, or request the bill from a server ("on their way with the check").</td><td>Should</td></tr>
+<tr><td>R12</td><td><b>Lock screen widget:</b> drink refill, side refill, request server. It mirrors app orders, and its requests appear in the app's queue and bill. Charged requests need face or passcode. Tapping the widget opens the app.</td><td>Should</td></tr>
+<tr><td>R13</td><td>Customers can edit which tiles appear.</td><td>Could</td></tr>
+</table>
+<div class="two" style="gap:10px">
+<div><h2>Success metrics</h2>
+<p><b>Primary:</b> median active screen time per completed in-theater request.</p>
+<p><b>Supporting:</b> taps per request, completion rate, digital adoption, button usage, server visits per seat, refill time, satisfaction, F&amp;B revenue per customer.</p>
+<p><b>Guardrails:</b> distraction complaints, wait time, order accuracy, accessibility, accidental purchases, staff workload, abandonment. No baselines yet; they come from observation before targets are set.</p></div>
+<div><h2>Risks and open questions</h2>
+<ul style="margin:0"><li>Are refills and repeat items really the most common mid-movie requests?</li>
+<li>Will customers trust one-tap purchases? (Confirm step and auth on the widget.)</li>
+<li>Do digital requests still need server visits?</li>
+<li>Seat-to-session binding depends on the theater's QR and order system.</li></ul>
+<h2>Release</h2><p>Discovery research first. Then an opt-in pilot in selected auditoriums against matched control showtimes, with the button and website unchanged.</p></div>
+</div>
+<p class="small">Prototype measurements are simulated. Prices and the 8.25% tax rate in the prototype are illustrative.</p>
+</div></body></html>
